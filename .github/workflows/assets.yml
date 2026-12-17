@@ -1,0 +1,24 @@
+name: Model and viewer checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify models and recorded motion checks
+        run: |
+          sha256sum -c models/SHA256SUMS
+          (cd viewer && python3 validate.py)
+          (cd motion && python3 check_bundle.py)
+      - name: Build offline viewer
+        working-directory: viewer
+        run: |
+          npm install --no-audit --no-fund --ignore-scripts
+          npm run build
+          test -s CW-01-Oak.html

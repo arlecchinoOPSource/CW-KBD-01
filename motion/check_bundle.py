@@ -1,7 +1,7 @@
 """Verify contents and consistency, then print a concise summary. Run inside Source."""
 import hashlib, json, struct
 from pathlib import Path
-require=('CW-01-Clean.blend','CW-01-LED.png','matrix.json','timeline.json','checks.json','controls.json','validation.json','sweep.json','clip_samples.json')
+require=('../models/CW-01-Clean.blend','CW-01-LED.png','matrix.json','timeline.json','checks.json','controls.json','validation.json','sweep.json','clip_samples.json')
 assert all(Path(p).is_file() and Path(p).stat().st_size>0 for p in require)
 def read(p): return json.loads(Path(p+'.json').read_text())
 matrix=read('matrix')

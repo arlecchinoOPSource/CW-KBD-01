@@ -4,7 +4,7 @@ Candid Wonder’s compact desktop keyboard sound player. Swap Terminal, Mint and
 
 ![CW-01 on the approved oak tabletop](docs/CW-01-Oak.jpg)
 
-**Status** • Interactive model complete. Desktop and audio development begins with [Phase 7](../../issues/1). See [milestones](../../milestones) and [open work](../../issues).
+**Status** • Interactive model complete. Desktop and audio development begins with [Phase 7](../../issues/1). See the [implementation order](docs/roadmap.md), [milestones](../../milestones) and [open work](../../issues).
 
 ## Run the silent prototype
 
