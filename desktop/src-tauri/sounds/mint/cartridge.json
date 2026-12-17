@@ -1,0 +1,98 @@
+{
+  "format": 1,
+  "id": "mint",
+  "name": "Mint",
+  "slot": 2,
+  "gain_db": 0.0,
+  "jitter": {
+    "rate": 0.03,
+    "gain": 0.15
+  },
+  "groups": {
+    "key": {
+      "press": [
+        "key-01.wav",
+        "key-02.wav",
+        "key-03.wav",
+        "key-04.wav",
+        "key-05.wav"
+      ]
+    },
+    "space": {
+      "press": [
+        "space.wav"
+      ]
+    },
+    "enter": {
+      "press": [
+        "enter.wav"
+      ]
+    },
+    "backspace": {
+      "press": [
+        "backspace.wav"
+      ]
+    }
+  },
+  "samples": {
+    "backspace.wav": {
+      "sha256": "771dc79ea41fe5e98e9a9cc65680c870ae03d43cc256a7b622e906e3cc55dd8e",
+      "source": "https://opengameart.org/content/single-key-press-sounds (eklee, extracted by qubodup), eklee-KeyPressMac06; via Terminal Journal keys/clicky/backspace.wav",
+      "license": "CC-BY-3.0",
+      "attribution": "Copyright 2012 eklee (freesound.org/people/eklee) · Copyright 2012 qubodup (freesound.org/people/qubodup), extraction of single sounds · CC BY 3.0. Modified: trimmed and levelled.",
+      "changes": "Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "enter.wav": {
+      "sha256": "17a3f77334c6795e2d062ca283be1e50d3144f0b13bcf40befea8e413983653e",
+      "source": "https://opengameart.org/content/single-key-press-sounds (eklee, extracted by qubodup), eklee-KeyPressOld04; via Terminal Journal keys/clicky/enter.wav",
+      "license": "CC-BY-3.0",
+      "attribution": "Copyright 2012 eklee (freesound.org/people/eklee) · Copyright 2012 qubodup (freesound.org/people/qubodup), extraction of single sounds · CC BY 3.0. Modified: trimmed and levelled.",
+      "changes": "Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "key-01.wav": {
+      "sha256": "9472d39e589f18bea40ae15ba8c43399ad901ef7793b50499cc9ad4e0ff6c776",
+      "source": "https://opengameart.org/content/single-key-press-sounds (eklee, extracted by qubodup), eklee-KeyPressMac01; via Terminal Journal keys/clicky/key-01.wav",
+      "license": "CC-BY-3.0",
+      "attribution": "Copyright 2012 eklee (freesound.org/people/eklee) · Copyright 2012 qubodup (freesound.org/people/qubodup), extraction of single sounds · CC BY 3.0. Modified: trimmed and levelled.",
+      "changes": "Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "key-02.wav": {
+      "sha256": "e229da152b360013f47d170e1d8efb932144f823efb1f8af2c6b7caf82205971",
+      "source": "https://opengameart.org/content/single-key-press-sounds (eklee, extracted by qubodup), eklee-KeyPressMac03; via Terminal Journal keys/clicky/key-02.wav",
+      "license": "CC-BY-3.0",
+      "attribution": "Copyright 2012 eklee (freesound.org/people/eklee) · Copyright 2012 qubodup (freesound.org/people/qubodup), extraction of single sounds · CC BY 3.0. Modified: trimmed and levelled.",
+      "changes": "Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "key-03.wav": {
+      "sha256": "8160fc75fe80a47e83b0f593b4c353f56f7ef30c9dbdd0448a3e90c8191383c7",
+      "source": "https://opengameart.org/content/single-key-press-sounds (eklee, extracted by qubodup), eklee-KeyPressMac04; via Terminal Journal keys/clicky/key-03.wav",
+      "license": "CC-BY-3.0",
+      "attribution": "Copyright 2012 eklee (freesound.org/people/eklee) · Copyright 2012 qubodup (freesound.org/people/qubodup), extraction of single sounds · CC BY 3.0. Modified: trimmed and levelled.",
+      "changes": "Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "key-04.wav": {
+      "sha256": "27d6e30bedb37c038503c6b9f21a05df552cc0c7a2032c08e2043d6a542ab0a0",
+      "source": "https://opengameart.org/content/single-key-press-sounds (eklee, extracted by qubodup), eklee-KeyPressMac05; via Terminal Journal keys/clicky/key-04.wav",
+      "license": "CC-BY-3.0",
+      "attribution": "Copyright 2012 eklee (freesound.org/people/eklee) · Copyright 2012 qubodup (freesound.org/people/qubodup), extraction of single sounds · CC BY 3.0. Modified: trimmed and levelled.",
+      "changes": "Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "key-05.wav": {
+      "sha256": "413106b91fa07c3ba2cc0068c700e3c6dcfdad706ef296855835aa786ff492d5",
+      "source": "https://opengameart.org/content/single-key-press-sounds (eklee, extracted by qubodup), eklee-KeyPressMac07; via Terminal Journal keys/clicky/key-05.wav",
+      "license": "CC-BY-3.0",
+      "attribution": "Copyright 2012 eklee (freesound.org/people/eklee) · Copyright 2012 qubodup (freesound.org/people/qubodup), extraction of single sounds · CC BY 3.0. Modified: trimmed and levelled.",
+      "changes": "Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "space.wav": {
+      "sha256": "2246bcea2493a8cfdaec97805a0c231178b44130c5eef436ded3b66d400e283d",
+      "source": "https://opengameart.org/content/single-key-press-sounds (eklee, extracted by qubodup), eklee-KeyPressMac02; via Terminal Journal keys/clicky/space.wav",
+      "license": "CC-BY-3.0",
+      "attribution": "Copyright 2012 eklee (freesound.org/people/eklee) · Copyright 2012 qubodup (freesound.org/people/qubodup), extraction of single sounds · CC BY 3.0. Modified: trimmed and levelled.",
+      "changes": "Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    }
+  },
+  "notices": [
+    "LICENSES/CC-BY-3.0-eklee-key-presses.txt"
+  ]
+}

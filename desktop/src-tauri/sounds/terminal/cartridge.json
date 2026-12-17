@@ -1,0 +1,122 @@
+{
+  "format": 1,
+  "id": "terminal",
+  "name": "Terminal",
+  "slot": 1,
+  "gain_db": -1.3,
+  "jitter": {
+    "rate": 0.03,
+    "gain": 0.15
+  },
+  "groups": {
+    "key": {
+      "press": [
+        "key-01.wav",
+        "key-02.wav",
+        "key-03.wav",
+        "key-04.wav",
+        "key-05.wav",
+        "key-06.wav",
+        "key-07.wav",
+        "key-08.wav"
+      ]
+    },
+    "space": {
+      "press": [
+        "space.wav"
+      ]
+    },
+    "enter": {
+      "press": [
+        "enter.wav"
+      ]
+    },
+    "backspace": {
+      "press": [
+        "backspace.wav"
+      ]
+    }
+  },
+  "samples": {
+    "backspace.wav": {
+      "sha256": "79323238e7705a3a5ffa9f697339f65abe7ee0d0d8b7ddf4cd8e69a299b4e85b",
+      "source": "https://opengameart.org/node/122745 (unicaegames, Keyboard Soundpack #1), keypress-030; via Terminal Journal keys/thock/backspace.wav",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "changes": "Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "enter.wav": {
+      "sha256": "e6ee3d68bbc02de78bd333fcb2049c61500ffb5ea4545d0ba147e9f1b7f75a33",
+      "source": "https://opengameart.org/node/122745 (unicaegames, Keyboard Soundpack #1), keypress-006; via Terminal Journal keys/thock/enter.wav",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "changes": "Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "key-01.wav": {
+      "sha256": "358f1e0fd4c0ddbc9a5d8d96970b587c847a7550f6c86e2dc16372396789e790",
+      "source": "https://opengameart.org/node/122745 (unicaegames, Keyboard Soundpack #1), keypress-001; via Terminal Journal keys/thock/key-01.wav",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "changes": "Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "key-02.wav": {
+      "sha256": "3dc02a235063b4707634ec72de1cda844846f5d458feab48a3045a358191e57c",
+      "source": "https://opengameart.org/node/122745 (unicaegames, Keyboard Soundpack #1), keypress-004; via Terminal Journal keys/thock/key-02.wav",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "changes": "Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "key-03.wav": {
+      "sha256": "12bbf242a420a648e7914ed8f762e3bbbab9e871a0da8cc5e1548761787ed5b9",
+      "source": "https://opengameart.org/node/122745 (unicaegames, Keyboard Soundpack #1), keypress-013; via Terminal Journal keys/thock/key-03.wav",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "changes": "Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "key-04.wav": {
+      "sha256": "3256bd8b243544b7624dbb08633649b5e89cb74783b4447cb9fdc0e4aebe0608",
+      "source": "https://opengameart.org/node/122745 (unicaegames, Keyboard Soundpack #1), keypress-017; via Terminal Journal keys/thock/key-04.wav",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "changes": "Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "key-05.wav": {
+      "sha256": "e412ed0e02a94e56b02a3d6a57ef2b8733a18cd7a1e94f53d1fa9d19bbbd00cc",
+      "source": "https://opengameart.org/node/122745 (unicaegames, Keyboard Soundpack #1), keypress-019; via Terminal Journal keys/thock/key-05.wav",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "changes": "Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "key-06.wav": {
+      "sha256": "3bcc301d9360dae1ccf35b76cb7bd5f84dda4691f7359b625078ffcc2e11e225",
+      "source": "https://opengameart.org/node/122745 (unicaegames, Keyboard Soundpack #1), keypress-029; via Terminal Journal keys/thock/key-06.wav",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "changes": "Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "key-07.wav": {
+      "sha256": "978e9d2748bc87fd635e0738e09c780fc8fa37549b72df456c537aafd5df74b7",
+      "source": "https://opengameart.org/node/122745 (unicaegames, Keyboard Soundpack #1), keypress-007; via Terminal Journal keys/thock/key-07.wav",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "changes": "Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "key-08.wav": {
+      "sha256": "a8442117f732de786d6795b9a77bfdd8462bf74086751b6c7fa8dfa1c7c89883",
+      "source": "https://opengameart.org/node/122745 (unicaegames, Keyboard Soundpack #1), keypress-027; via Terminal Journal keys/thock/key-08.wav",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "changes": "Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "space.wav": {
+      "sha256": "ee464c1cbd770c1961248c6c03831ea65a10cc0fea2ee8e89ce5ba738a3e7385",
+      "source": "https://opengameart.org/node/122745 (unicaegames, Keyboard Soundpack #1), keypress-012; via Terminal Journal keys/thock/space.wav",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "changes": "Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    }
+  },
+  "notices": [
+    "LICENSES/unicaegames-keyboard-soundpack-readme.txt"
+  ]
+}

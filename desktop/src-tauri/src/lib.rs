@@ -1,4 +1,5 @@
 pub mod audio;
+pub mod cartridge;
 
 /// Opens the device window. Audio, input and preferences arrive in later phases (#6, #7, #11).
 pub fn run() {

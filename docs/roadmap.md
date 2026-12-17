@@ -11,7 +11,7 @@ Each issue includes acceptance checks and links to prerequisites. Work can overl
 | 8.1 | 0.3.0 | [#5 Inventory Terminal samples and define cartridge format](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/5) · [inventory](audio/inventory.md) · [cartridge format](audio/cartridge-format.md) |
 | 8.2 | 0.3.0 | [#6 Build native low-latency playback](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/6) · [playback](audio/playback.md) |
 | 8.3 | 0.3.0 | [#7 Implement permission-aware keyboard input on macOS and Windows](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/7) |
-| 8.4 | 0.3.0 | [#8 Prepare Terminal, Mint and Velvet sound banks](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/8) |
+| 8.4 | 0.3.0 | [#8 Prepare Terminal, Mint and Velvet sound banks](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/8) · [banks](audio/banks.md) |
 | 9.1 | 0.5.0 | [#9 Connect controls, swaps and audio state](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/9) |
 | 9.2 | 0.5.0 | [#10 Drive display and lamp from playback activity](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/10) |
 | 9.3 | 0.5.0 | [#11 Persist preferences and support tray operation](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/11) |
