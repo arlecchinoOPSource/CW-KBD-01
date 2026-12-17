@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The device window. No commands, filesystem or network access yet; each later phase adds only what it needs.",
+  "windows": ["main"],
+  "permissions": []
+}

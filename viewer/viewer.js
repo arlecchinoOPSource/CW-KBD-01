@@ -17,15 +17,16 @@ function resize(){
 }
 function draw(){renderer.render(world,cam)}
 const mark=n=>performance.mark('cw:'+n)
-// Native base64 decode, streamed straight into gunzip.
-const data=window.cw,zipped=await fetch('data:application/gzip;base64,'+data.model)
-const plain=await new Response(zipped.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();mark('unzipped')
+// The desktop app passes bundled file URLs. The single-file page embeds gzip as base64: decode natively, stream into gunzip.
+const data=window.cw
+const plain=data.modelUrl?await (await fetch(data.modelUrl)).arrayBuffer()
+ :await new Response((await fetch('data:application/gzip;base64,'+data.model)).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();mark('unzipped')
 const gltf=await new GLTFLoader().parseAsync(plain,''),root=gltf.scene;mark('parsed')
 world.add(root)
 const names=['Terminal','Mint','Velvet'],get=n=>root.getObjectByName(n),carts=names.map(get),tracks={}
 for(let a of gltf.animations)tracks[a.name]=a.tracks.map(t=>{const [name,prop]=t.name.split('.');return {name,prop,fn:t.createInterpolant()}})
 function apply(a,t,target){for(const {name,prop,fn} of tracks[a]) (target||get(name))[prop].fromArray(fn.evaluate(t))}
-const atlas=await new T.TextureLoader().loadAsync('data:image/png;base64,'+data.atlas)
+const atlas=await new T.TextureLoader().loadAsync(data.atlasUrl||'data:image/png;base64,'+data.atlas)
 atlas.flipY=false;atlas.colorSpace=T.SRGBColorSpace;atlas.repeat.set(.2,.125);atlas.anisotropy=4
 let lamp,screen
 root.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.material.name!='Shell';o.receiveShadow=true

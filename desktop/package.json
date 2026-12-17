@@ -1,0 +1,28 @@
+{
+  "name": "cw-kbd-01-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CW-KBD-01 desktop keyboard sound player",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24.22.2 <25"
+  },
+  "packageManager": "npm@11.19.1",
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.12.4",
+    "typescript": "7.0.2",
+    "vite": "8.3.5"
+  },
+  "scripts": {
+    "dev": "tauri dev",
+    "dev:web": "vite",
+    "build:web": "tsc --noEmit && vite build",
+    "build": "tauri build",
+    "typecheck": "tsc --noEmit",
+    "tauri": "tauri"
+  }
+}

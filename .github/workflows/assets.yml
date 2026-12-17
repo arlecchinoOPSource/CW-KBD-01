@@ -23,3 +23,25 @@ jobs:
           node oak.test.mjs
           npm run build
           test -s CW-01-Oak.html
+  desktop:
+    # Compiles the Tauri app on both release platforms. Packaging and signing come later (#18).
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+      - run: npm ci --no-audit --no-fund
+      - name: Compile app without installers
+        run: npx tauri build --no-bundle -- --locked
