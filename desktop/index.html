@@ -1,2 +1,59 @@
-<!-- Replaced at build time by ../viewer/base.html (see vite.config.ts). -->
-<!doctype html><html><body><script type="module" src="/src/main.ts"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CW-KBD-01</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;color:#292c2b;background:#eceae3;font:13px Helvetica,Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+main{height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
+header,footer{display:flex;align-items:center;gap:10px;padding:0 14px}
+header{justify-content:space-between;min-height:42px;border-bottom:1px solid #c6c5bb}
+.brand{display:flex;align-items:center;gap:9px}
+.brand i{display:inline-block;width:32px;height:13px;background:linear-gradient(to right,#d35034 16%,#e68136 16% 33%,#efbd47 33% 50%,#589872 50% 67%,#4278a6 67% 84%,#896397 84%);transform:skew(-23deg)}
+.brand b{font-size:15px;letter-spacing:-.5px}
+output,label{font:10px 'SFMono-Regular',Menlo,monospace;letter-spacing:1px;text-transform:uppercase}
+output{color:#4b4e48;text-align:right;white-space:nowrap}
+section{position:relative;min-height:0;overflow:hidden;background:#c69d71}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:default}
+#error{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#241d15}
+footer{min-height:56px;border-top:1px solid #c6c5bb;justify-content:center}
+nav{display:flex;gap:6px;flex:1;max-width:390px}
+button{cursor:pointer;color:inherit;font:inherit;border:1px solid #c0bfb6;border-radius:7px;padding:8px 10px;background:#f7f6ef;box-shadow:0 2px 0 #cfcec6}
+nav button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px}
+button:hover,button[aria-pressed=true]{background:white;border-color:#444}
+button:active{transform:translateY(2px)}
+button:disabled,[aria-disabled=true]{opacity:.6;cursor:default}
+:focus-visible{outline:2px solid #4278a6;outline-offset:2px}
+em{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c)}
+/* On-device controls for keyboard and screen reader users. Out of sight until one has focus. */
+.device{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;border-radius:9px;background:#f7f6efee;box-shadow:0 2px 10px #0003}
+.device:not(:focus-within){clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden;white-space:nowrap}
+.device button{padding:6px 8px}
+.device label{display:flex;align-items:center;gap:6px;flex:1;min-width:130px}
+.device input{flex:1}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><i aria-hidden="true"></i><b>Candid Wonder</b></div><output aria-live="polite"></output></header>
+<section aria-label="CW-01 player">
+<div id="error">Loading player…</div>
+<div class="device" role="group" aria-label="Device controls">
+<button data-hit="Power" aria-pressed="true">Power</button>
+<button data-hit="Previous">Previous</button>
+<button data-hit="Next">Next</button>
+<button data-hit="Mute" aria-pressed="false">Mute</button>
+<button data-hit="Preview">Preview</button>
+<button data-hit="Eject">Eject</button>
+<label>Volume <input id="volume" type="range" min="0" max="16" step="1" value="10"></label>
+</div>
+</section>
+<footer><nav aria-label="Cartridge"><button data-i="0"><em style="--c:#db7520"></em>Terminal</button><button data-i="1"><em style="--c:#32a17c"></em>Mint</button><button data-i="2"><em style="--c:#8f64b2"></em>Velvet</button></nav></footer>
+</main>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
