@@ -1,0 +1,70 @@
+{
+  "triangles": 758552,
+  "scope": "Body with Terminal docked. Excludes stage and spare cartridges. Mesh closure excludes planar lettering and separate cartridge audit.",
+  "geometry_objects": 649,
+  "dimensions_mm": [
+    110.742,
+    150.0,
+    39.715
+  ],
+  "mesh_issues": [],
+  "external_paths": [],
+  "clear_speaker_centres": 84,
+  "clear_vent_centres": 11,
+  "sampled_motion": {
+    "Previous": {
+      "axis": "Z",
+      "travel": -3.5,
+      "samples": 15,
+      "surface_intersections": {}
+    },
+    "Next": {
+      "axis": "Z",
+      "travel": -3.5,
+      "samples": 15,
+      "surface_intersections": {}
+    },
+    "Mute": {
+      "axis": "Z",
+      "travel": -3.5,
+      "samples": 15,
+      "surface_intersections": {}
+    },
+    "Preview": {
+      "axis": "Z",
+      "travel": -3.5,
+      "samples": 15,
+      "surface_intersections": {}
+    },
+    "Eject": {
+      "axis": "Z",
+      "travel": -1,
+      "samples": 11,
+      "surface_intersections": {}
+    },
+    "Power slider": {
+      "axis": "Y",
+      "travel": -6.6,
+      "samples": 12,
+      "surface_intersections": {}
+    },
+    "DOOR • lift -Z": {
+      "axis": "Z",
+      "travel": -15,
+      "samples": 16,
+      "surface_intersections": {}
+    },
+    "PACK • lift -Z": {
+      "axis": "Z",
+      "travel": -15,
+      "samples": 16,
+      "surface_intersections": {}
+    },
+    "Volume": {
+      "axis": "spin",
+      "travel": 270,
+      "samples": 19,
+      "surface_intersections": {}
+    }
+  }
+}

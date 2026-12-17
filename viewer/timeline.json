@@ -1,0 +1,675 @@
+{
+  "fps": 60,
+  "frame_range": [
+    1,
+    900
+  ],
+  "swaps": [
+    {
+      "start": 306,
+      "stop": 398,
+      "outgoing": 1,
+      "incoming": 2,
+      "slot": 1,
+      "trigger": "Next"
+    },
+    {
+      "start": 442,
+      "stop": 534,
+      "outgoing": 2,
+      "incoming": 1,
+      "slot": 1,
+      "trigger": "Previous"
+    },
+    {
+      "start": 578,
+      "stop": 670,
+      "outgoing": 1,
+      "incoming": 3,
+      "slot": -1,
+      "trigger": "Eject"
+    },
+    {
+      "start": 714,
+      "stop": 806,
+      "outgoing": 3,
+      "incoming": 1,
+      "slot": -1,
+      "trigger": "Next"
+    }
+  ],
+  "markers": [
+    [
+      1,
+      "Standby"
+    ],
+    [
+      19,
+      "Power on"
+    ],
+    [
+      30,
+      "Spectrum boot"
+    ],
+    [
+      102,
+      "Ready"
+    ],
+    [
+      112,
+      "Audition"
+    ],
+    [
+      149,
+      "Volume"
+    ],
+    [
+      231,
+      "Mute"
+    ],
+    [
+      269,
+      "Unmute"
+    ],
+    [
+      299,
+      "Next / Mint"
+    ],
+    [
+      330,
+      "Lift 1"
+    ],
+    [
+      380,
+      "Insert 2"
+    ],
+    [
+      398,
+      "Seated 2"
+    ],
+    [
+      435,
+      "Previous / Terminal"
+    ],
+    [
+      466,
+      "Lift 2"
+    ],
+    [
+      516,
+      "Insert 1"
+    ],
+    [
+      534,
+      "Seated 1"
+    ],
+    [
+      571,
+      "Eject / Velvet"
+    ],
+    [
+      602,
+      "Lift 1"
+    ],
+    [
+      652,
+      "Insert 3"
+    ],
+    [
+      670,
+      "Seated 3"
+    ],
+    [
+      707,
+      "Next / Terminal"
+    ],
+    [
+      738,
+      "Lift 3"
+    ],
+    [
+      788,
+      "Insert 1"
+    ],
+    [
+      806,
+      "Seated 1"
+    ],
+    [
+      855,
+      "Power off"
+    ]
+  ],
+  "keys": {
+    "Previous": [
+      435
+    ],
+    "Next": [
+      299,
+      707
+    ],
+    "Mute": [
+      231,
+      269
+    ],
+    "Preview": [
+      112,
+      408,
+      680
+    ]
+  },
+  "clips": [
+    "Clip  /  Previous press",
+    "Clip  /  Next press",
+    "Clip  /  Mute press",
+    "Clip  /  Preview press",
+    "Clip  /  Eject",
+    "Clip  /  On",
+    "Clip  /  Off",
+    "Clip  /  Volume sweep",
+    "Clip  /  Lift",
+    "Clip  /  Seat"
+  ],
+  "display": [
+    [
+      1,
+      "off"
+    ],
+    [
+      30,
+      "boot1"
+    ],
+    [
+      38,
+      "boot2"
+    ],
+    [
+      46,
+      "boot3"
+    ],
+    [
+      54,
+      "boot4"
+    ],
+    [
+      62,
+      "boot5"
+    ],
+    [
+      70,
+      "boot6"
+    ],
+    [
+      78,
+      "wordmark"
+    ],
+    [
+      102,
+      "gain10"
+    ],
+    [
+      115,
+      "cart11"
+    ],
+    [
+      119,
+      "cart10"
+    ],
+    [
+      123,
+      "cart12"
+    ],
+    [
+      127,
+      "cart11"
+    ],
+    [
+      132,
+      "cart12"
+    ],
+    [
+      137,
+      "cart13"
+    ],
+    [
+      141,
+      "cart10"
+    ],
+    [
+      142,
+      "gain10"
+    ],
+    [
+      149,
+      "gain10"
+    ],
+    [
+      150,
+      "gain10"
+    ],
+    [
+      151,
+      "gain10"
+    ],
+    [
+      152,
+      "gain10"
+    ],
+    [
+      153,
+      "gain10"
+    ],
+    [
+      154,
+      "gain10"
+    ],
+    [
+      155,
+      "gain10"
+    ],
+    [
+      156,
+      "gain11"
+    ],
+    [
+      157,
+      "gain11"
+    ],
+    [
+      158,
+      "gain11"
+    ],
+    [
+      159,
+      "gain11"
+    ],
+    [
+      160,
+      "gain12"
+    ],
+    [
+      161,
+      "gain12"
+    ],
+    [
+      162,
+      "gain12"
+    ],
+    [
+      163,
+      "gain12"
+    ],
+    [
+      164,
+      "gain13"
+    ],
+    [
+      165,
+      "gain13"
+    ],
+    [
+      166,
+      "gain13"
+    ],
+    [
+      167,
+      "gain14"
+    ],
+    [
+      168,
+      "gain14"
+    ],
+    [
+      169,
+      "gain14"
+    ],
+    [
+      170,
+      "gain14"
+    ],
+    [
+      171,
+      "gain14"
+    ],
+    [
+      172,
+      "gain15"
+    ],
+    [
+      173,
+      "gain15"
+    ],
+    [
+      174,
+      "gain15"
+    ],
+    [
+      175,
+      "gain15"
+    ],
+    [
+      176,
+      "gain15"
+    ],
+    [
+      177,
+      "gain15"
+    ],
+    [
+      178,
+      "gain15"
+    ],
+    [
+      179,
+      "gain15"
+    ],
+    [
+      180,
+      "gain14"
+    ],
+    [
+      181,
+      "gain14"
+    ],
+    [
+      182,
+      "gain14"
+    ],
+    [
+      183,
+      "gain13"
+    ],
+    [
+      184,
+      "gain13"
+    ],
+    [
+      185,
+      "gain12"
+    ],
+    [
+      186,
+      "gain12"
+    ],
+    [
+      187,
+      "gain11"
+    ],
+    [
+      188,
+      "gain11"
+    ],
+    [
+      189,
+      "gain10"
+    ],
+    [
+      190,
+      "gain10"
+    ],
+    [
+      191,
+      "gain9"
+    ],
+    [
+      192,
+      "gain9"
+    ],
+    [
+      193,
+      "gain8"
+    ],
+    [
+      194,
+      "gain8"
+    ],
+    [
+      195,
+      "gain7"
+    ],
+    [
+      196,
+      "gain7"
+    ],
+    [
+      197,
+      "gain6"
+    ],
+    [
+      198,
+      "gain6"
+    ],
+    [
+      199,
+      "gain6"
+    ],
+    [
+      200,
+      "gain5"
+    ],
+    [
+      201,
+      "gain5"
+    ],
+    [
+      202,
+      "gain5"
+    ],
+    [
+      203,
+      "gain5"
+    ],
+    [
+      204,
+      "gain5"
+    ],
+    [
+      205,
+      "gain5"
+    ],
+    [
+      206,
+      "gain5"
+    ],
+    [
+      207,
+      "gain6"
+    ],
+    [
+      208,
+      "gain6"
+    ],
+    [
+      209,
+      "gain6"
+    ],
+    [
+      210,
+      "gain6"
+    ],
+    [
+      211,
+      "gain7"
+    ],
+    [
+      212,
+      "gain7"
+    ],
+    [
+      213,
+      "gain7"
+    ],
+    [
+      214,
+      "gain8"
+    ],
+    [
+      215,
+      "gain8"
+    ],
+    [
+      216,
+      "gain8"
+    ],
+    [
+      217,
+      "gain9"
+    ],
+    [
+      218,
+      "gain9"
+    ],
+    [
+      219,
+      "gain9"
+    ],
+    [
+      220,
+      "gain9"
+    ],
+    [
+      221,
+      "gain10"
+    ],
+    [
+      222,
+      "gain10"
+    ],
+    [
+      223,
+      "gain10"
+    ],
+    [
+      234,
+      "mute"
+    ],
+    [
+      272,
+      "gain10"
+    ],
+    [
+      311,
+      "eject"
+    ],
+    [
+      328,
+      "empty"
+    ],
+    [
+      398,
+      "cart20"
+    ],
+    [
+      411,
+      "cart21"
+    ],
+    [
+      415,
+      "cart20"
+    ],
+    [
+      419,
+      "cart22"
+    ],
+    [
+      423,
+      "cart21"
+    ],
+    [
+      428,
+      "cart22"
+    ],
+    [
+      433,
+      "cart23"
+    ],
+    [
+      437,
+      "cart20"
+    ],
+    [
+      447,
+      "eject"
+    ],
+    [
+      464,
+      "empty"
+    ],
+    [
+      534,
+      "cart10"
+    ],
+    [
+      583,
+      "eject"
+    ],
+    [
+      600,
+      "empty"
+    ],
+    [
+      670,
+      "cart30"
+    ],
+    [
+      683,
+      "cart31"
+    ],
+    [
+      687,
+      "cart30"
+    ],
+    [
+      691,
+      "cart32"
+    ],
+    [
+      695,
+      "cart31"
+    ],
+    [
+      700,
+      "cart32"
+    ],
+    [
+      705,
+      "cart33"
+    ],
+    [
+      709,
+      "cart30"
+    ],
+    [
+      719,
+      "eject"
+    ],
+    [
+      736,
+      "empty"
+    ],
+    [
+      806,
+      "cart10"
+    ],
+    [
+      835,
+      "gain10"
+    ],
+    [
+      865,
+      "off"
+    ]
+  ],
+  "actions": {
+    "Previous": "05  /  Previous",
+    "Next": "05  /  Next",
+    "Mute": "05  /  Mute",
+    "Preview": "05  /  Preview",
+    "Power slider": "05  /  Power slider",
+    "Volume": "05  /  Volume",
+    "Eject": "05  /  Eject",
+    "CART • lift +Z": "05  /  01 Terminal",
+    "02 / CART • lift +Z": "05  /  02 Mint",
+    "03 / CART • lift +Z": "05  /  03 Velvet"
+  }
+}

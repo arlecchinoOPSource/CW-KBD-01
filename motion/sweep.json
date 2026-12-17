@@ -1,0 +1,17 @@
+{
+  "blender": "5.4.0 Alpha",
+  "frames": 900,
+  "sample_interval_frames": 0.5,
+  "chassis_objects": 569,
+  "cartridge_members": [
+    80,
+    80,
+    80
+  ],
+  "samples": 1799,
+  "unique_cartridge_and_control_poses": 2230,
+  "near_player_poses": 550,
+  "component_mesh_pair_tests": 28440,
+  "mesh_crossings": [],
+  "lower_bound_stage_clearance_mm": 0.07
+}

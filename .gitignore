@@ -1,0 +1,14 @@
+.DS_Store
+*.blend[0-9]*
+__pycache__/
+node_modules/
+target/
+dist/
+.env*
+*.key
+*.pem
+*.p12
+viewer/dist.js
+viewer/CW-01-Oak.html
+motion/frames/
+motion/details/

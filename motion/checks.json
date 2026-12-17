@@ -1,0 +1,80 @@
+{
+  "frames": 900,
+  "poses": 1799,
+  "actions": 22,
+  "clips": 10,
+  "markers": 25,
+  "loop_closed": true,
+  "positions": {
+    "1": [
+      "01 Terminal"
+    ],
+    "102": [
+      "01 Terminal"
+    ],
+    "398": [
+      "02 Mint"
+    ],
+    "534": [
+      "01 Terminal"
+    ],
+    "670": [
+      "03 Velvet"
+    ],
+    "806": [
+      "01 Terminal"
+    ],
+    "900": [
+      "01 Terminal"
+    ]
+  },
+  "motions": {
+    "Previous": {
+      "Z": [
+        13.3,
+        16.8
+      ]
+    },
+    "Next": {
+      "Z": [
+        13.3,
+        16.8
+      ]
+    },
+    "Mute": {
+      "Z": [
+        13.3,
+        16.8
+      ]
+    },
+    "Preview": {
+      "Z": [
+        13.3,
+        16.8
+      ]
+    },
+    "Power slider": {
+      "Y": [
+        40.7,
+        47.3
+      ]
+    },
+    "Volume": {
+      "Rz": [
+        -112.2997,
+        48.1285
+      ]
+    },
+    "Eject": {
+      "Z": [
+        12.4,
+        13.4
+      ]
+    }
+  },
+  "min_cart_box_separation_mm": 7.8794,
+  "min_camera_edge_fraction": 0.08185,
+  "outside_safe_corridor": 0,
+  "unpacked_dependencies": [],
+  "display_matches_timeline": true
+}

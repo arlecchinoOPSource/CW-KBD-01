@@ -1,0 +1,117 @@
+import {oak} from './oak.js'
+import * as T from 'three'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+async function init(){
+const $=q=>document.querySelector(q),box=$('section'),out=$('output'),buttons=[...document.querySelectorAll('[data-i]')],demo=$('#demo'),power=$('#power')
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true}),canvas=renderer.domElement
+box.prepend(canvas);renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
+const world=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.01,3),ctrl=new OrbitControls(cam,canvas)
+ctrl.enablePan=false;ctrl.minZoom=.6;ctrl.maxZoom=3.8;ctrl.maxPolarAngle=Math.PI*.483;ctrl.minPolarAngle=.015
+function home(){cam.position.set(.006,.56,.152);ctrl.target.set(.035,0,0);cam.zoom=1;ctrl.update();resize()}
+function resize(){
+ const w=box.clientWidth,h=box.clientHeight,ratio=w/h,L=Math.max(.218,.247/ratio)
+ cam.left=-L*ratio/2;cam.right=-cam.left;cam.top=L*.5;cam.bottom=-cam.top;cam.updateProjectionMatrix()
+ renderer.setSize(w,h,false);draw()
+}
+function draw(){renderer.render(world,cam)}
+const data=window.cw,buf=Uint8Array.from(atob(data.model),x=>x.charCodeAt(0))
+const plain=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+const gltf=await new GLTFLoader().parseAsync(plain,''),root=gltf.scene
+world.add(root)
+const names=['Terminal','Mint','Velvet'],get=n=>root.getObjectByName(n),carts=names.map(get),tracks={}
+for(let a of gltf.animations)tracks[a.name]=a.tracks.map(t=>{const [name,prop]=t.name.split('.');return {name,prop,fn:t.createInterpolant()}})
+function apply(a,t,target){for(const {name,prop,fn} of tracks[a]) (target||get(name))[prop].fromArray(fn.evaluate(t))}
+const atlas=await new T.TextureLoader().loadAsync('data:image/png;base64,'+data.atlas)
+atlas.flipY=false;atlas.colorSpace=T.SRGBColorSpace;atlas.repeat.set(.2,.125);atlas.anisotropy=4
+let lamp,screen
+root.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.material.name!='Shell';o.receiveShadow=true
+ if(o.material.name=='Display'){screen=o.material=new T.MeshBasicMaterial({map:atlas});o.castShadow=false}
+ if(o.material.name=='Indicator')lamp=o.material
+ if(o.material.name=='Shell'){o.material.depthWrite=false;o.material.opacity=.6}
+})
+world.add(new T.HemisphereLight(0xfff8ef,0xc3ccde,1.65))
+const sun=new T.DirectionalLight(0xfff7ee,2.05);sun.position.set(-.18,.45,-.21);sun.castShadow=true
+Object.assign(sun.shadow.camera,{left:-.22,right:.22,top:.22,bottom:-.22,near:.05,far:1});sun.shadow.mapSize.set(1536,1536);sun.shadow.bias=-.00012;sun.shadow.normalBias=.00008;sun.shadow.radius=5;world.add(sun)
+const rim=new T.DirectionalLight(0xe1efff,.88);rim.position.set(.6,.3,.45);world.add(rim)
+const desk=new T.Mesh(new T.PlaneGeometry(24,24),oak())
+desk.rotation.x=-Math.PI/2;desk.position.y=-.01826;world.add(desk)
+const floor=new T.Mesh(new T.PlaneGeometry(4,4),new T.ShadowMaterial({opacity:.17}));floor.rotation.x=-Math.PI/2;floor.position.y=-.01823;floor.receiveShadow=true;world.add(floor)
+let active=0,on=true,mute=false,vol=10,task=null,token=0,slots=[0,1,-1]
+function display(tag,light=true){
+ const j=data.states.indexOf(tag);atlas.offset.set((j%5)/5,Math.floor(j/5)/8)
+ lamp.color.setHex(light?0xb6f958:0x424729);lamp.emissive.setHex(light?0x416820:0)
+ screen.color.setScalar(tag=='empty'?.38:1.26)
+}
+function panel(){
+ power.setAttribute('aria-pressed',on);power.disabled=!!task
+ buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',active==i);b.disabled=!!task||!on})
+ out.textContent=task=='demo'?'Motion demo':!on?'Standby':names[active]+'  /  '+(mute?'Muted':'Vol '+Math.round(vol*100/16)+'%')
+ demo.textContent=task=='demo'?'■  Stop demo':'▶  Play demo';demo.disabled=!!task&&task!='demo'
+}
+function idle(){task=null;display(!on?'off':mute?'mute':'cart'+(active+1)+'0',on&&!mute);panel();draw()}
+function reset(){++token;apply('Demo',101/60);slots=[0,1,-1];on=true;mute=false;vol=10;active=0;idle()}
+function run(type,dur,update,done=idle){
+ if(task||!ctrl.enabled)return
+ task=type;panel();let start=performance.now(),id=++token
+ function frame(now){if(id!=token)return;let t=Math.min(dur,Math.max(0,(now-start)/1000));update(t);draw();if(t<dur)requestAnimationFrame(frame);else done()}
+ frame(start)
+}
+demo.onclick=()=>{if(task=='demo')return reset();reset();home()
+ run('demo',15,t=>{apply('Demo',t);let f=Math.min(900,Math.floor(t*60)+1),tag=data.events.findLast(e=>e[0]<=f)[1];display(tag,f>=28&&f<864&&!['mute','empty','eject'].includes(tag))},()=>{on=false;idle()})}
+power.onclick=()=>{let up=!on;run('power',up?1.4:.16,t=>{apply(up?'On':'Off',t);display(up&&t>.15?(t>1?'wordmark':'boot'+Math.min(6,1+Math.floor((t-.15)*7))):'off',up&&t>.15)},()=>{on=up;idle()})}
+function swap(i,trigger='Eject'){
+ if(task||!on)return
+ if(i===active)return hit('Preview')
+ let side=slots[i],base=side==1?306:578
+ run('exchange',100/60,t=>{
+  const f=t*60-7
+  if(trigger!='Eject')apply(trigger+' press',t)
+  for(let {name,prop,fn} of tracks.Demo){
+   const obj=name=='Eject'?get(name):name=='Terminal'?carts[active]:name==(side==1?'Mint':'Velvet')?carts[i]:null
+   if(obj)obj[prop].fromArray(fn.evaluate((base+f-1)/60))
+  }
+  if(f>=5)display(f<22?'eject':'empty',false)
+ },()=>{slots[active]=side;slots[i]=0;active=i;mute=false;idle()})
+}
+function hit(n){
+ if(task||!ctrl.enabled)return
+ if(n=='Power')return power.click()
+ if(!on)return
+ if(names.includes(n))return swap(names.indexOf(n))
+ if(['Previous','Next','Eject'].includes(n))return swap((active+(n=='Previous'?2:1))%3,n)
+ if(n!='Preview'&&n!='Mute')return
+ if(n=='Mute')mute=!mute
+ run('press',n=='Mute'?.29:.5,t=>{apply(n+' press',t);display(mute?'mute':'cart'+(active+1)+Math.floor(t*14)%4,!mute)})
+}
+buttons.forEach((b,i)=>b.onclick=()=>swap(i))
+const ray=new T.Raycaster()
+function pick(e){
+ let r=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),cam)
+ let o=ray.intersectObject(root,true)[0]?.object
+ while(o&&o.parent!=root)o=o.parent
+ return o?.name
+}
+let down=null
+canvas.addEventListener('pointerdown',e=>{
+ let n=pick(e);down={n,x:e.clientX,y:e.clientY,v:vol,id:e.pointerId}
+ if(n=='Volume'&&on&&!task){ctrl.enabled=false;canvas.setPointerCapture(e.pointerId)}
+},true)
+canvas.addEventListener('pointermove',e=>{
+ if(!down||ctrl.enabled||down.id!==e.pointerId)return
+ vol=Math.min(16,Math.max(0,down.v+(e.clientX-down.x+down.y-e.clientY)/8))
+ get('Volume').rotation.y=T.MathUtils.degToRad(130*(1-vol/8))
+ display('gain'+Math.round(vol),!mute);panel();draw()
+})
+function release(e){
+ if(!down||down.id!==e.pointerId)return
+ if(!ctrl.enabled){ctrl.enabled=true;idle()}
+ else if(e.type=='pointerup'&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<5)hit(down.n)
+ down=null
+}
+canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release)
+$('#home').onclick=home;for(let id of ['plus','minus'])$('#'+id).onclick=()=>{cam.zoom=T.MathUtils.clamp(cam.zoom*(id=='plus'?1.2:1/1.2),.6,3.8);cam.updateProjectionMatrix();draw()}
+ctrl.addEventListener('change',draw);new ResizeObserver(resize).observe(box);home();reset();$('#error').remove()
+window.player={hit,swap,reset,stats:()=>({active,on,mute,vol,task,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,positions:carts.map(c=>c.position.toArray())})}
+}
+init().catch(e=>{document.querySelector('#error').textContent=e.message;console.error(e)})
