@@ -19,6 +19,19 @@ python3 validate.py
 
 Open the generated CW-01-Oak.html in a WebGL 2 browser. After building, it runs offline. Select a cartridge, drag the dial or play the demo. The desktop design will keep only the rainbow header, straight-on player on oak and cartridge menu. The demo toolbar belongs to this prototype.
 
+## Run the desktop app
+
+The Tauri 2 app lives in desktop/. It needs Node.js 24, Rust 1.90 or later and, on Windows, the Microsoft C++ build tools.
+
+```sh
+cd desktop
+npm ci
+npm run dev      # development window with reload
+npm run build    # CW-KBD-01.app and .dmg on macOS, NSIS installer on Windows
+```
+
+Bundle ID `com.candidwonder.cwkbd01`. It must never change after release: it names the preferences folder and ties signing and updates together. The app loads CW-01.glb and the display atlas from its own bundle and makes no network requests. The icon is a placeholder until #12.
+
 ## Asset map
 
 - **models/CW-01-Phase-5.blend** is the animated master. Jump to frame 1 for the 15-second loop. Use the clean version for static edits. Earlier checkpoints and cartridge masters live in models/archive.
