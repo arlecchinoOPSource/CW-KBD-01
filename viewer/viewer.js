@@ -3,6 +3,7 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 async function init(){
+const table=oak()
 const $=q=>document.querySelector(q),box=$('section'),out=$('output'),buttons=[...document.querySelectorAll('[data-i]')],demo=$('#demo'),power=$('#power')
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true}),canvas=renderer.domElement
 box.prepend(canvas);renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
@@ -15,9 +16,11 @@ function resize(){
  renderer.setSize(w,h,false);draw()
 }
 function draw(){renderer.render(world,cam)}
-const data=window.cw,buf=Uint8Array.from(atob(data.model),x=>x.charCodeAt(0))
-const plain=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
-const gltf=await new GLTFLoader().parseAsync(plain,''),root=gltf.scene
+const mark=n=>performance.mark('cw:'+n)
+// Native base64 decode, streamed straight into gunzip.
+const data=window.cw,zipped=await fetch('data:application/gzip;base64,'+data.model)
+const plain=await new Response(zipped.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();mark('unzipped')
+const gltf=await new GLTFLoader().parseAsync(plain,''),root=gltf.scene;mark('parsed')
 world.add(root)
 const names=['Terminal','Mint','Velvet'],get=n=>root.getObjectByName(n),carts=names.map(get),tracks={}
 for(let a of gltf.animations)tracks[a.name]=a.tracks.map(t=>{const [name,prop]=t.name.split('.');return {name,prop,fn:t.createInterpolant()}})
@@ -34,8 +37,8 @@ world.add(new T.HemisphereLight(0xfff8ef,0xc3ccde,1.65))
 const sun=new T.DirectionalLight(0xfff7ee,2.05);sun.position.set(-.18,.45,-.21);sun.castShadow=true
 Object.assign(sun.shadow.camera,{left:-.22,right:.22,top:.22,bottom:-.22,near:.05,far:1});sun.shadow.mapSize.set(1536,1536);sun.shadow.bias=-.00012;sun.shadow.normalBias=.00008;sun.shadow.radius=5;world.add(sun)
 const rim=new T.DirectionalLight(0xe1efff,.88);rim.position.set(.6,.3,.45);world.add(rim)
-const desk=new T.Mesh(new T.PlaneGeometry(24,24),oak())
-desk.rotation.x=-Math.PI/2;desk.position.y=-.01826;world.add(desk)
+const desk=new T.Mesh(new T.PlaneGeometry(24,24),await table)
+desk.rotation.x=-Math.PI/2;desk.position.y=-.01826;world.add(desk);mark('oak')
 const floor=new T.Mesh(new T.PlaneGeometry(4,4),new T.ShadowMaterial({opacity:.17}));floor.rotation.x=-Math.PI/2;floor.position.y=-.01823;floor.receiveShadow=true;world.add(floor)
 let active=0,on=true,mute=false,vol=10,task=null,token=0,slots=[0,1,-1]
 function display(tag,light=true){
@@ -111,7 +114,7 @@ function release(e){
 }
 canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release)
 $('#home').onclick=home;for(let id of ['plus','minus'])$('#'+id).onclick=()=>{cam.zoom=T.MathUtils.clamp(cam.zoom*(id=='plus'?1.2:1/1.2),.6,3.8);cam.updateProjectionMatrix();draw()}
-ctrl.addEventListener('change',draw);new ResizeObserver(resize).observe(box);home();reset();$('#error').remove()
+ctrl.addEventListener('change',draw);new ResizeObserver(resize).observe(box);home();reset();$('#error').remove();mark('ready')
 window.player={hit,swap,reset,stats:()=>({active,on,mute,vol,task,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,positions:carts.map(c=>c.position.toArray())})}
 }
 init().catch(e=>{document.querySelector('#error').textContent=e.message;console.error(e)})

@@ -1,10 +1,15 @@
-"""Verify contents and consistency, then print a concise summary. Run inside Source."""
-import hashlib, json, struct
+"""Verify contents and consistency, then print a concise summary. Run from motion/."""
+import hashlib, json, struct, subprocess, sys, tempfile
 from pathlib import Path
 require=('../models/CW-01-Clean.blend','CW-01-LED.png','matrix.json','timeline.json','checks.json','controls.json','validation.json','sweep.json','clip_samples.json')
 assert all(Path(p).is_file() and Path(p).stat().st_size>0 for p in require)
 def read(p): return json.loads(Path(p+'.json').read_text())
 matrix=read('matrix')
+# The committed LED atlas must match matrix.py exactly, so the two cannot drift apart.
+with tempfile.TemporaryDirectory() as tmp:
+    subprocess.run([sys.executable,str(Path('matrix.py').resolve())],cwd=tmp,check=True)
+    assert (Path(tmp)/'CW-01-LED.png').read_bytes()==Path('CW-01-LED.png').read_bytes(),'CW-01-LED.png is stale: rerun matrix.py'
+    assert json.loads((Path(tmp)/'matrix.json').read_text())==read('matrix'),'matrix.json is stale: rerun matrix.py'
 assert tuple(struct.unpack('>II',Path('CW-01-LED.png').read_bytes()[16:24]))==(5280,2304)
 assert len(matrix['states'])==len(set(matrix['states']))==matrix['cols']*matrix['rows']==40
 m=read('timeline')

@@ -19,6 +19,7 @@ jobs:
       - name: Build offline viewer
         working-directory: viewer
         run: |
-          npm install --no-audit --no-fund --ignore-scripts
+          npm ci --no-audit --no-fund --ignore-scripts
+          node oak.test.mjs
           npm run build
           test -s CW-01-Oak.html

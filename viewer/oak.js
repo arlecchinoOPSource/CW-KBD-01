@@ -1,8 +1,9 @@
-// Rift and flat sawn white oak. Bake once in the browser, then use mipmaps.
+// Rift and flat sawn white oak. Bake once in a worker, alongside model decoding, then use mipmaps.
 import * as T from 'three'
-export function oak(){
- const c=document.createElement('canvas'),w=c.width=2048,h=c.height=1536
- const ctx=c.getContext('2d'),img=ctx.createImageData(w,h),pixels=img.data
+export const W=2048,H=1536
+// Serialised into the worker, so it must not reference anything outside itself.
+export function bake(w,h){
+ const pixels=new Uint8ClampedArray(w*h*4)
  let seed=731
  const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)-.5
  const tab=Float32Array.from({length:65536},rand)
@@ -24,8 +25,23 @@ export function oak(){
     -ring*(5+9*n(f*.12,t))-(35+65*ring)*pores+6*Math.cos(ph*1.57)+[3,-5,2,-2][board]-(u===0?21:0)
   pixels[p++]=198+tone;pixels[p++]=157+tone;pixels[p++]=113+tone*.92;pixels[p++]=255
  }
- ctx.putImageData(img,0,0)
- const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.MirroredRepeatWrapping
- map.anisotropy=8;map.center.set(.5,.5);map.repeat.set(24/.512,24/.384);map.rotation=-.27
- return new T.MeshBasicMaterial({map})
+ return pixels
+}
+// Starts baking at once and resolves to the tabletop material. Bakes on the main thread if workers are unavailable.
+export function oak(){
+ let pixels
+ try{
+  const url=URL.createObjectURL(new Blob([`onmessage=e=>{const p=(${bake})(${W},${H});postMessage(p,[p.buffer])}`],{type:'text/javascript'}))
+  const worker=new Worker(url)
+  pixels=new Promise((ok,fail)=>{worker.onmessage=e=>ok(e.data);worker.onerror=fail;worker.postMessage(0)})
+   .finally(()=>{worker.terminate();URL.revokeObjectURL(url)})
+   .catch(()=>bake(W,H))
+ }catch{pixels=Promise.resolve(bake(W,H))}
+ return pixels.then(data=>{
+  const c=document.createElement('canvas');c.width=W;c.height=H
+  c.getContext('2d').putImageData(new ImageData(data,W,H),0,0)
+  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.MirroredRepeatWrapping
+  map.anisotropy=8;map.center.set(.5,.5);map.repeat.set(24/.512,24/.384);map.rotation=-.27
+  return new T.MeshBasicMaterial({map})
+ })
 }

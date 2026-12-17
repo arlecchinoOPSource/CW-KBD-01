@@ -2,6 +2,7 @@
 import bpy as b,math,json,os
 from math import radians as rad
 from pathlib import Path
+assert b.app.version[:2]==(5,4),'Masters are Blender 5.4 files. Older Blender loses data; see README.'
 s=b.context.scene;O=b.data.objects
 assert not any(n in O for n in ['Print • K16','Print • OUT','Print • VOL','Print • ON','Up'])
 assert 'Print • ON.001' in O
