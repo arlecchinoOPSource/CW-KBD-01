@@ -27,7 +27,9 @@ button:hover,button[aria-pressed=true]{background:white;border-color:#444}
 button:active{transform:translateY(2px)}
 button:disabled,[aria-disabled=true]{opacity:.6;cursor:default}
 :focus-visible{outline:2px solid #4278a6;outline-offset:2px}
-em{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c)}
+/* Colours live here: the CSP blocks inline style attributes. */
+em{display:inline-block;width:9px;height:9px;border-radius:50%}
+[data-i="0"] em{background:#db7520}[data-i="1"] em{background:#32a17c}[data-i="2"] em{background:#8f64b2}
 /* On-device controls for keyboard and screen reader users. Out of sight until one has focus. */
 .device{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;border-radius:9px;background:#f7f6efee;box-shadow:0 2px 10px #0003}
 .device:not(:focus-within){clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden;white-space:nowrap}
@@ -52,7 +54,7 @@ em{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--
 <label>Volume <input id="volume" type="range" min="0" max="16" step="1" value="10"></label>
 </div>
 </section>
-<footer><nav aria-label="Cartridge"><button data-i="0"><em style="--c:#db7520"></em>Terminal</button><button data-i="1"><em style="--c:#32a17c"></em>Mint</button><button data-i="2"><em style="--c:#8f64b2"></em>Velvet</button></nav></footer>
+<footer><nav aria-label="Cartridge"><button data-i="0"><em></em>Terminal</button><button data-i="1"><em></em>Mint</button><button data-i="2"><em></em>Velvet</button></nav></footer>
 </main>
 <script type="module" src="/src/main.ts"></script>
 </body>
