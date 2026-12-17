@@ -8,7 +8,7 @@ const $=q=>document.querySelector(q),box=$('section'),out=$('output'),buttons=[.
 // Desktop: device-only framing and HTML equivalents of the on-device controls ([data-hit], #volume).
 const device=window.cw.frame=='device',keys=[...document.querySelectorAll('[data-hit]')],volume=$('#volume')
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true}),canvas=renderer.domElement
-box.prepend(canvas);renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
+box.prepend(canvas);renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=T.PCFShadowMap
 const world=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.01,3),ctrl=new OrbitControls(cam,canvas)
 ctrl.enablePan=false;ctrl.enableRotate=ctrl.enableZoom=!device;ctrl.minZoom=.6;ctrl.maxZoom=3.8;ctrl.maxPolarAngle=Math.PI*.483;ctrl.minPolarAngle=.015
 function home(){
@@ -20,7 +20,15 @@ function resize(){
  cam.left=-L*ratio/2;cam.right=-cam.left;cam.top=L*.5;cam.bottom=-cam.top;cam.updateProjectionMatrix()
  renderer.setSize(w,h,false);draw()
 }
-function draw(){renderer.render(world,cam)}
+// Shadows change only when a part moves, so the shadow pass runs only then (draw(true)); orbit, zoom and display frames skip it.
+// Nothing draws while the page is hidden; the last request runs when it shows again.
+let held=null
+function draw(moved){
+ if(moved)renderer.shadowMap.needsUpdate=true
+ if(document.hidden){held=held||moved||false;return}
+ renderer.render(world,cam)
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&held!==null){const m=held;held=null;draw(m)}})
 const mark=n=>performance.mark('cw:'+n)
 // The desktop app passes bundled file URLs. The single-file page embeds gzip as base64: decode natively, stream into gunzip.
 const data=window.cw
@@ -64,12 +72,12 @@ function panel(){
  out.textContent=task=='demo'?'Motion demo':!on?'Standby':names[active]+'  /  '+(mute?'Muted':'Vol '+Math.round(vol*100/16)+'%')
  if(demo){demo.textContent=task=='demo'?'■  Stop demo':'▶  Play demo';demo.disabled=!!task&&task!='demo'}
 }
-function idle(){task=null;display(!on?'off':mute?'mute':'cart'+(active+1)+'0',on&&!mute);panel();draw()}
+function idle(){task=null;display(!on?'off':mute?'mute':'cart'+(active+1)+'0',on&&!mute);panel();draw(true)}
 function reset(){++token;apply('Demo',101/60);slots=[0,1,-1];on=true;mute=false;vol=10;active=0;idle()}
 function run(type,dur,update,done=idle){
  if(task||!ctrl.enabled)return
  task=type;panel();let start=performance.now(),id=++token
- function frame(now){if(id!=token)return;let t=Math.min(dur,Math.max(0,(now-start)/1000));update(t);draw();if(t<dur)requestAnimationFrame(frame);else done()}
+ function frame(now){if(id!=token)return;let t=Math.min(dur,Math.max(0,(now-start)/1000));update(t);draw(true);if(t<dur)requestAnimationFrame(frame);else done()}
  frame(start)
 }
 if(demo)demo.onclick=()=>{if(task=='demo')return reset();reset();home()
@@ -121,7 +129,7 @@ canvas.addEventListener('pointermove',e=>{
 function level(v){
  vol=Math.min(16,Math.max(0,v))
  get('Volume').rotation.y=T.MathUtils.degToRad(130*(1-vol/8))
- display('gain'+Math.round(vol),!mute);panel();draw()
+ display('gain'+Math.round(vol),!mute);panel();draw(true)
 }
 if(volume){volume.oninput=()=>{if(!task&&on)level(+volume.value)};volume.onchange=()=>{if(!task)idle()}}
 function release(e){
@@ -133,6 +141,6 @@ function release(e){
 canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release)
 if($('#home'))$('#home').onclick=home;for(let id of ['plus','minus'])if($('#'+id))$('#'+id).onclick=()=>{cam.zoom=T.MathUtils.clamp(cam.zoom*(id=='plus'?1.2:1/1.2),.6,3.8);cam.updateProjectionMatrix();draw()}
 ctrl.addEventListener('change',draw);new ResizeObserver(resize).observe(box);home();reset();$('#error').remove();mark('ready')
-window.player={hit,swap,reset,stats:()=>({active,on,mute,vol,task,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,positions:carts.map(c=>c.position.toArray())})}
+window.player={hit,swap,reset,world,draw,stats:()=>({active,on,mute,vol,task,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,positions:carts.map(c=>c.position.toArray())})}
 }
 init().catch(e=>{document.querySelector('#error').textContent=e.message;console.error(e)})

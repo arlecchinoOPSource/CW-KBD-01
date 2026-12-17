@@ -7,7 +7,7 @@ Each issue includes acceptance checks and links to prerequisites. Work can overl
 | 7.1 | 0.1.0 | [#1 Audit Terminal reuse and benchmark the oak viewer](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/1) · [findings](audit/7.1.md) |
 | 7.2 | 0.1.0 | [#2 Bootstrap Tauri 2, Rust, TypeScript and Three.js](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/2) |
 | 7.3 | 0.1.0 | [#3 Build the compact device-only interface](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/3) |
-| 7.4 | 0.1.0 | [#4 Optimize rendering and review the Mac prototype](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/4) |
+| 7.4 | 0.1.0 | [#4 Optimize rendering and review the Mac prototype](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/4) · [findings](audit/7.4.md) |
 | 8.1 | 0.3.0 | [#5 Inventory Terminal samples and define cartridge format](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/5) |
 | 8.2 | 0.3.0 | [#6 Build native low-latency playback](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/6) |
 | 8.3 | 0.3.0 | [#7 Implement permission-aware keyboard input on macOS and Windows](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/7) |
