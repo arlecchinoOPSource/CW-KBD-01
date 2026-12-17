@@ -354,7 +354,7 @@ mod tests {
     fn nothing_leaves_input_but_group_and_edge() {
         // The renderer has no channel to input: nothing in this module emits to it, logs or prints.
         let source = include_str!("input.rs");
-        let code = &source[..source.find("#[cfg(test)]\nmod tests").unwrap()];
+        let code = &source[..source.find("mod tests {").unwrap()]; // not "\n": Windows checks out CRLF
         for banned in ["println!", "eprintln!", "dbg!", "log::", "emit_to", ".emit(", "format!"] {
             assert!(!code.contains(banned), "input.rs uses {banned}");
         }
