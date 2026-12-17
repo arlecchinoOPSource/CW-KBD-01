@@ -1,7 +1,22 @@
 name: Model and viewer checks
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # GitHub-hosted macOS runners never start on their own (same rule as Terminal's AGENTS.md,
+  # "Local testing and GitHub Actions"). macOS builds run on the owner's local Mac; the owner can
+  # include the hosted macOS job in one run only by starting it by hand with "macos" ticked.
+  workflow_dispatch:
+    inputs:
+      macos:
+        description: Also compile on a GitHub-hosted macOS runner (owner approval for this run)
+        type: boolean
+        default: false
 permissions:
   contents: read
+concurrency:
+  group: assets-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -24,11 +39,12 @@ jobs:
           npm run build
           test -s CW-01-Oak.html
   desktop:
-    # Compiles the Tauri app on both release platforms. Packaging and signing come later (#18).
+    # Compiles the Tauri app. Windows on every run; macOS is built locally (see the trigger note above).
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        # inputs.macos is false for pushes and pull requests.
+        os: ${{ fromJSON(inputs.macos && '["macos-latest","windows-latest"]' || '["windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     defaults:
