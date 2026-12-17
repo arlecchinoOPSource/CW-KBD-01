@@ -1,11 +1,14 @@
 # Pixel-accurate screen assets, generated from the CW-01 Phase 4 glyphs.
-import struct,zlib,math,json
+# Writes CW-01-LED.png to the current directory. Default: Blender master labels.
+# `python3 ../motion/matrix.py viewer` from viewer/ writes the desktop labels (LV, OUTPUT) used by atlas.py.
+import struct,zlib,math,json,sys
 from pathlib import Path
 from glyphs import FONT,save
 N=8;W=132;H=36
 pale=(167,246,182);lime=(126,242,49);dim=(26,45,26);orange=(255,109,25)
 rainbow=[(249,45,32),(255,113,12),(249,205,19),(30,207,87),(31,137,246),(154,74,228)]
 names=['TERMINAL','MINT','VELVET']
+VIEWER=sys.argv[1:]==['viewer']
 def state(key):
  led={}
  def text(x,y,msg,c,step=7):
@@ -25,9 +28,10 @@ def state(key):
   for i in range(16):
    for j in range(6):
     for k in range(3):led[(21+i*5+k,22+j)]=lime if i<int(key[4:]) else dim
-  text(111,21,'01',pale)
+  if VIEWER:text(109,21,'LV',pale)
+  else:text(111,21,'01',pale)
  if key=='mute':
-  text(7,21,'MUTED',orange);text(52,21,'01 TERMINAL',pale)
+  text(7,21,'MUTED',orange);text(52,21,'OUTPUT',dim) if VIEWER else text(52,21,'01 TERMINAL',pale)
  if key.startswith('cart'):
   i=int(key[4])-1;signal=int(key[5])
   text(7,21,'0'+str(i+1)+' / '+names[i],[orange,(64,239,153),(190,127,255)][i])
@@ -63,4 +67,4 @@ for j in range(height):
    buf.append(0)
    for tile in line:buf.extend(b''.join(dot(v,r) for v in tile[y]))
 save('CW-01-LED.png',width*W*N,height*H*N,buf)
-Path('matrix.json').write_text(json.dumps(dict(cols=width,rows=height,states=states),indent=2))
+if not VIEWER:Path('matrix.json').write_text(json.dumps(dict(cols=width,rows=height,states=states),indent=2))

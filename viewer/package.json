@@ -1,1 +1,1 @@
-{"name":"cw-kbd-01-viewer","private":true,"scripts":{"build":"sh pack.sh"},"dependencies":{"three":"0.187.0"},"devDependencies":{"rolldown":"1.2.19"}}
+{"name":"cw-kbd-01-viewer","private":true,"type":"module","scripts":{"build":"sh pack.sh"},"dependencies":{"three":"0.187.0"},"devDependencies":{"rolldown":"1.2.19"}}

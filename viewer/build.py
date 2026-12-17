@@ -1,8 +1,9 @@
 import bpy as B,numpy as np,json,struct,math,collections
 from mathutils import Matrix
 from pathlib import Path
+assert B.app.version[:2]==(5,4),'Masters are Blender 5.4 files. Older Blender loses data; see README.'
 s=B.context.scene;O=B.data.objects;s.frame_set(102)
-info=json.load(open('timeline.json'))
+info=json.load(open('../motion/timeline.json'))
 names=['Previous','Next','Mute','Preview','Power','Volume','Eject','Terminal','Mint','Velvet','Indicator','Display']
 roots=dict(zip(names,[O[x] for x in list(info['actions'])+['Indicator','Display • 66 x 18']]))
 parts={o:k for k,v in roots.items() for o in [v,*v.children_recursive]}
@@ -99,7 +100,7 @@ def anim(name,ts):
    sam.append(dict(input=acc(np.array(use)/60,bounds=True),output=acc(x[use])))
  animations.append(dict(name=name,samplers=sam,channels=chan))
 anim('Demo',{k:v+[v[-1]] for k,v in tracks.items()})
-for rec in json.load(open('clip_samples.json'))['clips']:
+for rec in json.load(open('../motion/clip_samples.json'))['clips']:
  k=names[list(info['actions']).index(rec['objects'][0])];l=[]
  for v in rec['values']:
   n=nodes[ids[k]];p=n['translation'][:];q=n['rotation'][:]
