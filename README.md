@@ -2,9 +2,9 @@
 
 Candid Wonder’s compact desktop keyboard sound player. Swap Terminal, Mint and Velvet cartridges on a pocket-sized 3D device.
 
-![CW-01 on the approved oak tabletop](docs/CW-01-Oak.jpg)
+![Candid Wonder CW-KBD-01](docs/identity/banner.png)
 
-**Status** • Interactive model complete. Desktop and audio development begins with [Phase 7](../../issues/1). See the [implementation order](docs/roadmap.md), [milestones](../../milestones) and [open work](../../issues).
+**Status** • Desktop preview with three sound cartridges. [View the player](identity/README.md). See the [implementation order](docs/roadmap.md), [milestones](../../milestones) and [open work](../../issues).
 
 ## Run the silent prototype
 
@@ -30,7 +30,7 @@ npm run dev      # development window with reload
 npm run build    # CW-KBD-01.app and .dmg on macOS, NSIS installer on Windows
 ```
 
-Bundle ID `com.candidwonder.cwkbd01`. It must never change after release: it names the preferences folder and ties signing and updates together. The app loads CW-01.glb and the display atlas from its own bundle and makes no network requests. The icon is a placeholder until #12.
+Bundle ID `com.candidwonder.cwkbd01`. It must never change after release: it names the preferences folder and ties signing and updates together. The app loads CW-01.glb and the display atlas from its own bundle and makes no network requests. [Icon sources and screenshots](identity/README.md).
 
 ## Asset map
 

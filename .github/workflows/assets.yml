@@ -64,3 +64,10 @@ jobs:
       - name: Native unit tests (audio mixer)
         working-directory: desktop/src-tauri
         run: cargo test --locked --lib
+      - name: Verify Windows product name and icon resources
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $exe = Get-Item src-tauri/target/release/cw-kbd-01.exe
+          if ($exe.VersionInfo.ProductName -cne 'CW-KBD-01') { throw 'Unexpected product name' }
+          python ../identity/windows.py $exe.FullName

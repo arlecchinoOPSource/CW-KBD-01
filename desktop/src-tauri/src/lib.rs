@@ -167,10 +167,11 @@ fn tray(app: &tauri::App) -> tauri::Result<()> {
     let login = CheckMenuItem::with_id(app, "login", "Launch at Login", true, app.autolaunch().is_enabled().unwrap_or(false), None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Quit CW-KBD-01", true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&open, &login, &quit])?;
-    let mut tray = TrayIconBuilder::with_id("main").tooltip("CW-KBD-01").menu(&menu).show_menu_on_left_click(true);
-    if let Some(icon) = app.default_window_icon() {
-        tray = tray.icon(icon.clone());
-    }
+    let tray = TrayIconBuilder::with_id("main").tooltip("CW-KBD-01").menu(&menu).show_menu_on_left_click(true);
+    #[cfg(target_os = "macos")]
+    let tray = tray.icon(tauri::include_image!("icons/tray.png")).icon_as_template(true);
+    #[cfg(not(target_os = "macos"))]
+    let tray = tray.icon(tauri::include_image!("icons/32x32.png"));
     tray.on_menu_event(move |app, event| match event.id.as_ref() {
         "show" => show(app),
         "login" => {
