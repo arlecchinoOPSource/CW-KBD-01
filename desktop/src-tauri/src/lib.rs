@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use serde::{Deserialize, Serialize};
-use tauri::menu::{CheckMenuItem, Menu, MenuItem};
+use tauri::menu::{AboutMetadata, CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::TrayIconBuilder;
 use tauri::{Emitter, Manager, RunEvent, WindowEvent};
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
@@ -197,12 +197,39 @@ fn show(app: &tauri::AppHandle) {
     }
 }
 
+/// The About text: privacy promise, every sound credit once, and where the third-party notices are.
+fn about_text<'a>(attributions: impl Iterator<Item = (&'a str, &'a str)>) -> String {
+    let mut text = String::from(
+        "Plays a sound for each key press. Keys are never stored, logged or sent: the app makes no network connections.\n\nSounds\n",
+    );
+    for (cartridge, credit) in attributions {
+        text += &format!("{cartridge}: {credit}\n");
+    }
+    text + "Terminal and Velvet: Thock by unicaegames, CC0 1.0.\n\nThird-party software licenses are in THIRD-PARTY-NOTICES.txt inside the app."
+}
+
 /// Tray (#11): the app keeps playing with its window closed, and quits from here.
-fn tray(app: &tauri::App) -> tauri::Result<()> {
+fn tray(app: &tauri::App, credits: String) -> tauri::Result<()> {
     let open = MenuItem::with_id(app, "show", "Show CW-KBD-01", true, None::<&str>)?;
+    // About (#17): license, privacy promise and the sound credits CC BY 3.0 requires. macOS shows `credits`,
+    // Windows shows `comments`.
+    let about = PredefinedMenuItem::about(
+        app,
+        Some("About CW-KBD-01"),
+        Some(AboutMetadata {
+            name: Some("CW-KBD-01".into()),
+            version: Some(app.package_info().version.to_string()),
+            copyright: Some("© 2026 Arlecchino · MIT License".into()),
+            license: Some("MIT".into()),
+            website: Some("https://github.com/arlecchinoOPSource/CW-KBD-01".into()),
+            comments: Some(credits.clone()),
+            credits: Some(credits),
+            ..Default::default()
+        }),
+    )?;
     let login = CheckMenuItem::with_id(app, "login", "Launch at Login", true, app.autolaunch().is_enabled().unwrap_or(false), None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Quit CW-KBD-01", true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&open, &login, &quit])?;
+    let menu = Menu::with_items(app, &[&open, &about, &login, &quit])?;
     let tray = TrayIconBuilder::with_id("main").tooltip("CW-KBD-01").menu(&menu).show_menu_on_left_click(true);
     #[cfg(target_os = "macos")]
     let tray = tray.icon(tauri::include_image!("icons/tray.png")).icon_as_template(true);
@@ -245,6 +272,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![device, set_state, preview])
         .setup(|app| {
             let (cartridges, failed) = Cartridge::load_all(&sounds_dir(app));
+            let credits = about_text(cartridges.iter().flat_map(|c| c.attributions.iter().map(move |a| (c.name.as_str(), a.as_str()))));
             for (id, rule) in failed {
                 eprintln!("cartridge {id} refused: {rule}");
             }
@@ -265,7 +293,7 @@ pub fn run() {
             if input::status() != input::Status::Listening {
                 input::request_access();
             }
-            tray(app)?;
+            tray(app, credits)?;
             // Started at login: stay in the tray.
             if std::env::args().any(|a| a == "--hidden")
                 && let Some(w) = app.get_webview_window("main")
@@ -304,6 +332,12 @@ mod tests {
         std::fs::write(&path, r#"{"slot":null,"power":true,"mute":false,"level":5}"#).unwrap();
         assert_eq!(load_prefs(&path).slot, Some(1), "never restore an empty dock");
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn about_shows_every_sound_credit() {
+        let text = about_text([("Mint", "Copyright 2012 eklee · CC BY 3.0.")].into_iter());
+        assert!(text.contains("Mint: Copyright 2012 eklee · CC BY 3.0.") && text.contains("no network"));
     }
 
     #[test]

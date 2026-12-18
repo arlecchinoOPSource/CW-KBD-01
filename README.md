@@ -57,4 +57,13 @@ Branch from main, reference an issue in the pull request and record test results
 
 Code, models and artwork are released under the [MIT License](LICENSE). Three.js is MIT licensed too; see viewer/THREE-LICENSE.txt.
 
-Cartridge sounds will come from [Arlecchino's Terminal Journal](https://github.com/arlecchinoOPSource/Arlecchino-s-Terminal-Journal). Some of those samples are third-party and keep their own licenses (for example CC BY 3.0, which requires attribution). Their notices will ship with the sound banks.
+The cartridge sounds come from [Arlecchino's Terminal Journal](https://github.com/arlecchinoOPSource/Arlecchino-s-Terminal-Journal) and keep their own licenses:
+- **Mint:** Clicky by eklee and qubodup, CC BY 3.0, trimmed and levelled.
+- **Terminal and Velvet:** Thock by unicaegames, CC0 1.0.
+
+Each cartridge ships its license file, and the app's About panel shows the credits. desktop/src-tauri/THIRD-PARTY-NOTICES.txt holds the license of every library in the app. Regenerate it with `python3 src-tauri/notices.py` from desktop/ after changing dependencies; CI fails if it is stale.
+
+## Using the app and reporting problems
+
+- [User guide](docs/user-guide.md): install, the macOS permission, privacy, troubleshooting and uninstall.
+- [Security policy](SECURITY.md): report vulnerabilities privately.
