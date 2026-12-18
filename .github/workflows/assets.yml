@@ -96,7 +96,9 @@ jobs:
           Run 10
           Write-Host "restart with saved preferences: stayed up"
           Install
-          if ((Get-Content $prefs -Raw) -ne $saved) { throw "reinstall changed preferences: $(Get-Content $prefs -Raw)" }
+          # The app rewrites the file pretty-printed, so compare values, not text.
+          $now = Get-Content $prefs -Raw | ConvertFrom-Json
+          if (($now | ConvertTo-Json -Compress) -ne ($saved | ConvertFrom-Json | ConvertTo-Json -Compress)) { throw "reinstall changed preferences: $($now | ConvertTo-Json -Compress)" }
           Write-Host "reinstall over the top: preferences kept"
           Set-Content $prefs '{not json' -NoNewline
           Run 10
