@@ -71,3 +71,37 @@ jobs:
           $exe = Get-Item src-tauri/target/release/cw-kbd-01.exe
           if ($exe.VersionInfo.ProductName -cne 'CW-KBD-01') { throw 'Unexpected product name' }
           python ../identity/windows.py $exe.FullName
+      # Release-candidate qualification on Windows (#16): silent install, launch, restart with saved
+      # preferences, reinstall over the top, a corrupt preferences file, then uninstall.
+      - name: Install, restart, reinstall and recover (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          npx tauri build --bundles nsis -- --locked
+          $setup = (Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe)[0].FullName
+          $dir = "$env:LOCALAPPDATA\CW-KBD-01"
+          $exe = "$dir\cw-kbd-01.exe"
+          $prefsDir = "$env:APPDATA\com.candidwonder.cwkbd01"
+          $prefs = "$prefsDir\prefs.json"
+          function Install { $p = Start-Process $setup -ArgumentList '/S' -Wait -PassThru; if ($p.ExitCode) { throw "installer exit $($p.ExitCode)" }; if (!(Test-Path $exe)) { throw "not installed at $exe" } }
+          function Run([int]$seconds) { $a = Start-Process $exe -PassThru; Start-Sleep $seconds; if ($a.HasExited) { throw "app exited with $($a.ExitCode)" }; Stop-Process -Id $a.Id; Wait-Process -Id $a.Id -Timeout 10 -ErrorAction SilentlyContinue }
+          Install
+          Write-Host "install: ok"
+          Run 20
+          Write-Host "first launch (no audio device on the runner): stayed up 20 s"
+          $saved = '{"slot":3,"power":true,"mute":true,"level":4}'
+          New-Item -ItemType Directory -Force $prefsDir | Out-Null
+          Set-Content $prefs $saved -NoNewline
+          Run 10
+          Write-Host "restart with saved preferences: stayed up"
+          Install
+          if ((Get-Content $prefs -Raw) -ne $saved) { throw "reinstall changed preferences: $(Get-Content $prefs -Raw)" }
+          Write-Host "reinstall over the top: preferences kept"
+          Set-Content $prefs '{not json' -NoNewline
+          Run 10
+          Write-Host "corrupt preferences: app recovered and stayed up"
+          $u = Start-Process "$dir\uninstall.exe" -ArgumentList '/S' -Wait -PassThru
+          for ($i = 0; $i -lt 20 -and (Test-Path $exe); $i++) { Start-Sleep 1 }
+          if (Test-Path $exe) { throw "uninstall left $exe" }
+          Write-Host "uninstall: app removed; preferences folder kept: $(Test-Path $prefsDir)"
