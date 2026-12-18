@@ -249,12 +249,15 @@ fn tray(app: &tauri::App, credits: String) -> tauri::Result<()> {
     Ok(())
 }
 
-fn sounds_dir(app: &tauri::App) -> PathBuf {
-    let bundled = app.path().resource_dir().map(|d| d.join("sounds")).unwrap_or_default();
-    if bundled.is_dir() {
-        return bundled;
+fn sounds_dir(app: &tauri::App) -> tauri::Result<PathBuf> {
+    let bundled = app.path().resource_dir()?.join("sounds");
+    // Only tauri dev may fall back to the source tree. Keep the builder's
+    // absolute checkout path out of release binaries.
+    #[cfg(debug_assertions)]
+    if !bundled.is_dir() {
+        return Ok(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("sounds"));
     }
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("sounds") // `tauri dev`
+    Ok(bundled)
 }
 
 /// Opens the device window and starts playback from key input. Preferences arrive in #11.
@@ -271,7 +274,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![device, set_state, preview])
         .setup(|app| {
-            let (cartridges, failed) = Cartridge::load_all(&sounds_dir(app));
+            let (cartridges, failed) = Cartridge::load_all(&sounds_dir(app)?);
             let credits = about_text(cartridges.iter().flat_map(|c| c.attributions.iter().map(move |a| (c.name.as_str(), a.as_str()))));
             for (id, rule) in failed {
                 eprintln!("cartridge {id} refused: {rule}");
