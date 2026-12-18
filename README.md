@@ -4,7 +4,7 @@ Candid Wonder’s compact desktop keyboard sound player. Swap Terminal, Mint and
 
 ![Candid Wonder CW-KBD-01](docs/identity/banner.png)
 
-**Status** • Desktop preview with three sound cartridges. [View the player](identity/README.md). See the [implementation order](docs/roadmap.md), [milestones](../../milestones) and [open work](../../issues).
+**Status** • [Version 1.0.0 release candidate](docs/release/v1.0.0.md) with three sound cartridges. [View the player](identity/README.md). See the [implementation order](docs/roadmap.md), [milestones](../../milestones) and [open work](../../issues).
 
 ## Run the silent prototype
 

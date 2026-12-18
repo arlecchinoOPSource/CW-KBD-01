@@ -6,11 +6,32 @@ Issue [#18](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/18).
 
 `.github/workflows/release.yml` follows the release pipeline of [Arlecchino's Terminal Journal](https://github.com/arlecchinoOPSource/Arlecchino-s-Terminal-Journal/blob/main/.github/workflows/release.yml), without its updater steps.
 
-- **Trigger.** Pushing a tag `vX.Y.Z` builds the Windows installer. The tag must match the app version.
+- **Trigger.** Pushing a tag `vX.Y.Z` builds the Windows installer. The tag must match the app version. Include release notes in docs/release/vX.Y.Z.md before tagging.
 - **macOS.** The macOS DMG is built only in a manual run with **macos** ticked, because of the AGENTS.md runner rule, or locally.
 - **Checksums.** Every build produces `SHA256SUMS-<OS>.txt` next to its installers.
 - **Draft release.** On a tag, the files are uploaded to a **draft** release. The owner checks the draft and publishes it by hand.
 - **No overwrites.** An asset that already exists is never replaced.
+
+### Local Apple silicon build
+
+From `desktop/` on the release Mac, use a fresh shell and remap the checkout and home directories in Rust diagnostic strings. The unit separator keeps paths with spaces intact.
+
+```bash
+set -eu
+export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$PWD=/build/desktop"$'\x1f'"--remap-path-prefix=$HOME=/build"
+npm run build -- --bundles app -- --locked
+app=src-tauri/target/release/bundle/macos/CW-KBD-01.app
+codesign --verify --deep --strict "$app"
+python3 - "$app" <<'PY'
+from pathlib import Path
+import sys
+for entry in Path(sys.argv[1]).rglob("*"):
+    if entry.is_file() and b"/Users/" in entry.read_bytes():
+        sys.exit(f"Check embedded user path in {entry.name}")
+PY
+```
+
+For a DMG, repeat the build with `--bundles dmg` in the same shell. Mount the image and repeat the checks against the enclosed app. Verify notarization separately for Developer ID builds. For an internal ZIP, use `ditto -c -k --keepParent`, extract into an empty directory and verify the extracted signature and resources. Generate checksums from the final archives.
 
 ### Signing secrets
 

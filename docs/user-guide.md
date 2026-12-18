@@ -18,7 +18,7 @@ shasum -a 256 CW-KBD-01_*.dmg                 # macOS
 Get-FileHash .\CW-KBD-01_*-setup.exe          # Windows (PowerShell)
 ```
 
-The result must match the release's `SHA256SUMS.txt`.
+The result must match the release's `SHA256SUMS-macOS.txt` or `SHA256SUMS-Windows.txt`.
 
 ## First start on macOS: Input Monitoring
 
@@ -45,7 +45,7 @@ The app remembers your cartridge, volume, mute, power and window position.
 
 CW-KBD-01 listens to your keyboard only to play a sound. Each key press becomes one of six kinds (letter, space, enter, backspace, modifier, other), and the key itself is forgotten at once. Nothing you type is stored, logged or sent anywhere: the app makes no network connections. It saves only your cartridge, volume, power, mute and window position.
 
-Password fields on macOS are silent, because the system withholds them. You can remove Input Monitoring at any time in System Settings. The audit behind these statements is in [release/privacy.md](release/privacy.md).
+macOS Secure Input silences playback where enabled. Windows password fields can still produce sounds. You can remove Input Monitoring at any time in System Settings. The audit behind these statements is in [release/privacy.md](release/privacy.md).
 
 ## Troubleshooting
 

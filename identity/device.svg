@@ -1,33 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="1024" height="1024">
-<title>CW-KBD-01</title>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" viewBox="0 0 512 512" width="1024" height="1024">
+<title>CW-KBD-01 · Amber deck</title>
 <defs>
-<linearGradient id="case" x2=".25" y2="1"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#dacbb4"/></linearGradient>
-<linearGradient id="key" x2="0" y2="1"><stop stop-color="#fffdf4"/><stop offset="1" stop-color="#c9b89e"/></linearGradient>
-<linearGradient id="cart" x2=".3" y2="1"><stop stop-color="#ffbf46"/><stop offset=".6" stop-color="#ff8415"/><stop offset="1" stop-color="#bc4107"/></linearGradient>
-<linearGradient id="dial" x2=".4" y2="1"><stop stop-color="#55575d"/><stop offset="1" stop-color="#171b23"/></linearGradient>
+<linearGradient id="rim"><stop stop-color="#aea894"/><stop offset=".13" stop-color="#dbd3bc"/><stop offset=".4" stop-color="#b5ab96"/><stop offset=".86" stop-color="#9a9486"/><stop offset="1" stop-color="#797569"/></linearGradient>
+<linearGradient id="ivory" x2=".45" y2="1"><stop stop-color="#fffcf1"/><stop offset=".5" stop-color="#f4efdf"/><stop offset="1" stop-color="#dcd5c2"/></linearGradient>
+<linearGradient id="black" x2="0" y2="1"><stop stop-color="#46474a"/><stop offset=".75" stop-color="#29292c"/><stop offset="1" stop-color="#16171a"/></linearGradient>
+<linearGradient id="orange" x2=".2" y2="1"><stop stop-color="#ffbe52"/><stop offset=".48" stop-color="#fa7621"/><stop offset="1" stop-color="#bc360e"/></linearGradient>
+<linearGradient id="metal" x2="0" y2="1"><stop stop-color="#575754"/><stop offset=".19" stop-color="#fffdf4"/><stop offset=".55" stop-color="#b6b4ad"/><stop offset="1" stop-color="#4b4b4a"/></linearGradient>
+<linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff7350"/><stop offset="1" stop-color="#ee3016"/></linearGradient>
+<linearGradient id="glint" x2="0" y2="1"><stop stop-color="white" stop-opacity=".36"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+<pattern id="holes" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="8" r="4.2" fill="#fffdf4"/><circle cx="7" cy="6.5" r="3.7" fill="#514e46"/></pattern>
+<pattern id="teeth" width="8" height="6" patternUnits="userSpaceOnUse"><path d="M0 0h8" stroke="#100f0d" stroke-width="2"/></pattern>
+<g id="hub"><circle r="36" fill="#7f260c"/><circle r="32" fill="#211b18"/><circle r="21" fill="none" stroke="#f8e3b9" stroke-width="10"/><circle r="14" fill="none" stroke="#f8e3b9" stroke-dasharray="6 8.66" stroke-width="7"/></g>
+<g id="key"><rect width="68" height="95" rx="8" fill="#101114"/><rect x="2" y="2" width="64" height="81" rx="6" fill="url(#black)" stroke="#55565a" stroke-width="2"/><rect x="7" y="50" width="54" height="27" fill="url(#teeth)"/></g>
 </defs>
-<rect x="44" y="52" width="424" height="426" rx="90" fill="#292e34"/>
-<rect x="44" y="36" width="424" height="424" rx="88" fill="#35566a" stroke="#212c36" stroke-width="6"/>
-<path d="M87 104v278" stroke="#7d9ca4" stroke-width="8" stroke-linecap="round"/>
-<rect x="99" y="36" width="369" height="424" rx="79" fill="url(#case)" stroke="#433d37" stroke-width="5"/>
-<rect x="108" y="44" width="351" height="405" rx="71" fill="none" stroke="#fff9e9" stroke-width="6"/>
-<g fill="#1e2229">
-<rect x="139" y="76" width="282" height="69" rx="21"/>
-<rect x="139" y="161" width="282" height="137" rx="23"/>
-<rect x="250" y="336" width="171" height="74" rx="17"/>
+<g inkscape:groupmode="layer" inkscape:label="01 · Warm ivory chassis">
+<rect x="46" y="57" width="420" height="416" rx="89" fill="#60594d"/>
+<rect x="46" y="50" width="420" height="419" rx="88" fill="url(#rim)"/>
+<rect x="46" y="39" width="420" height="410" rx="88" fill="url(#ivory)" stroke="#d5cfbd" stroke-width="2"/>
+<path d="M53 221v-93q0-83 84-83h236q71 0 84 65" fill="none" stroke="#fffef7" stroke-width="6"/>
+<rect x="98" y="70" width="224" height="56" fill="url(#holes)"/>
+<g transform="translate(348 78) skewX(-12)"><path fill="#ea5341" d="M0 0h11v40H0z"/><path fill="#f58b19" d="M11 0h11v40H11z"/><path fill="#efbf35" d="M22 0h11v40H22z"/><path fill="#5da675" d="M33 0h11v40H33z"/><path fill="#3485bc" d="M44 0h11v40H44z"/><path fill="#955ba8" d="M55 0h11v40H55z"/></g>
 </g>
-<g transform="translate(192 95) skewX(-20)">
-<path fill="#ff5046" d="M0 0h28v32H0z"/><path fill="#ff9036" d="M33 0h28v32H33z"/><path fill="#ffcf55" d="M66 0h28v32H66z"/><path fill="#55cd88" d="M99 0h28v32H99z"/><path fill="#549ff6" d="M132 0h28v32H132z"/><path fill="#b389ed" d="M165 0h28v32H165z"/>
+<g inkscape:groupmode="layer" inkscape:label="02 · Amber sound cartridge">
+<rect x="76" y="143" width="360" height="197" rx="23" fill="#fffcf1"/>
+<rect x="76" y="139" width="360" height="197" rx="23" fill="#191719" stroke="#b3aa99" stroke-width="4"/>
+<rect x="89" y="152" width="269" height="170" rx="13" fill="url(#orange)" stroke="#ffb662" stroke-width="3"/>
+<path d="M105 172h236v31H105z" fill="#fff0c4"/>
+<path d="M118 187h81m10 0h12" stroke="#7e391a" stroke-width="6" stroke-linecap="round"/>
+<path d="m318 174 4 10 10 4-10 3-4 10-4-10-10-3 10-4z" fill="#8b3b14"/>
+<rect x="111" y="212" width="225" height="84" rx="42" fill="#75230d"/>
+<rect x="117" y="217" width="213" height="74" rx="37" fill="#422018"/>
+<use xlink:href="#hub" x="157" y="254"/><use xlink:href="#hub" x="290" y="254"/>
+<rect x="202" y="242" width="43" height="24" rx="5" fill="#e57127"/>
+<path d="M97 156h59l87 161h-59zM171 156h14l87 161h-14z" fill="url(#glint)"/>
+<path d="M101 161h242" stroke="#ffe4a7" stroke-width="3"/>
 </g>
-<rect x="151" y="173" width="258" height="111" rx="14" fill="url(#cart)" stroke="#ffbc54" stroke-width="3"/>
-<rect x="173" y="193" width="214" height="49" rx="7" fill="#fff0ca"/>
-<path stroke="#623115" stroke-width="8" stroke-linecap="round" d="M195 217h64m22 0h34"/>
-<path fill="#533323" d="m353 198 5 14 14 5-14 5-5 15-5-15-15-5 15-5z"/>
-<path stroke="#5b301b" stroke-width="25" d="M192 273h176"/><path stroke="#ffcc62" stroke-width="23" stroke-dasharray="11 7" d="M196 274h170"/>
-<circle cx="186" cy="372" r="48" fill="url(#dial)" stroke="#15191d" stroke-width="7"/>
-<path stroke="#fff7df" stroke-width="10" stroke-linecap="round" d="m194 356 10-17"/>
-<rect x="259" y="345" width="41" height="53" rx="7" fill="url(#key)"/><rect x="308" y="345" width="40" height="53" rx="7" fill="#53545b"/>
-<rect x="356" y="345" width="56" height="53" rx="7" fill="#f4441e"/>
-<path fill="#fff4dd" d="M375 356v31l23-15z"/>
-<path d="M88 175c-45 3-45 90 0 93" stroke="#231f21" stroke-width="23" fill="none"/><path d="M88 175c-45 3-45 90 0 93" stroke="#ff7324" stroke-width="12" fill="none"/>
-</svg>
+<g inkscape:groupmode="layer" inkscape:label="03 · Thumbwheel and lamp">
+<rect x="369" y="149" width="57" height="176" rx="12" fill="url(#black)"/>
+<rect x="379" y="165" width="37" height="96" rx="6" fill="#121315"/>
+<rect x="383" y="172" width="29" height="82" rx="4" fill="url(#metal)"/>
+<rect x="383" y="173" width="29" height="81" fill="url(#teeth)"/>
+<circle cx="398" cy="293" r="13" fill="#0b0d0a" stroke="#77776b" stroke-width="2"/>
+<circle cx="398" cy="293" r="8" fill="#bbf358"/>
+</g>
+<g inkscape:groupmode="layer" inkscape:label="04 · Transport">
+<rect x="105" y="351" width="302" height="115" rx="12" fill="#242223"/>
+<g transform="translate(114 357)"><use xlink:href="#key"/><use xlink:href="#key" x="72"/><use xlink:href="#key" x="144"/>
+<rect x="216" width="68" height="95" rx="8" fill="#8f2414"/><rect x="218" y="2" width="64" height="81" rx="6" fill="url(#red)" stroke="#ff8c6a" stroke-width="2"/>
+<path fill="#f8f0da" d="M18 27l15-10v20zm15 0 15-10v20zm89 0-15-10v20zm-15 0L92 17v20zm58-9h23v19h-23zm74-1v31l26-16z"/>
+</g></g></svg>
