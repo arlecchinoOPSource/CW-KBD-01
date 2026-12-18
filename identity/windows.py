@@ -26,7 +26,7 @@ assert group[:6] == ico[:6]
 # Resource compilers can reorder the group and align data on word boundaries.
 expected, actual = {}, {}
 for index in range(struct.unpack_from("<H", ico, 4)[0]):
-    size, offset = struct.unpack_from("<II", ico, 18 + index * 16)
+    size, offset = struct.unpack_from("<II", ico, 14 + index * 16)
     width = ico[6 + index * 16] or 256
     expected[width] = ico[offset:offset + size]
     rid = struct.unpack_from("<H", group, 18 + index * 14)[0]
