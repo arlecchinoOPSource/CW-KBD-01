@@ -87,7 +87,7 @@ jobs:
           $prefsDir = "$env:APPDATA\com.candidwonder.cwkbd01"
           $prefs = "$prefsDir\prefs.json"
           function Install { $p = Start-Process $setup -ArgumentList '/S' -Wait -PassThru; if ($p.ExitCode) { throw "installer exit $($p.ExitCode)" }; if (!(Test-Path $exe)) { throw "not installed at $exe" } }
-          function Run([int]$seconds) { $a = Start-Process $exe -PassThru; Start-Sleep $seconds; if ($a.HasExited) { throw "app exited with $($a.ExitCode)" }; Stop-Process -Id $a.Id; Wait-Process -Id $a.Id -Timeout 10 -ErrorAction SilentlyContinue }
+          function Run([int]$seconds) { $a = Start-Process $exe -PassThru; Start-Sleep $seconds; if ($a.HasExited) { throw "app exited with $($a.ExitCode)" }; Get-Process cw-kbd-01 -ErrorAction SilentlyContinue | Stop-Process -Force; for ($i = 0; $i -lt 20 -and (Get-Process cw-kbd-01 -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 } }
           Install
           Write-Host "install: ok"
           Run 20
