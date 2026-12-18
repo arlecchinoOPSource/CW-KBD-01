@@ -49,6 +49,14 @@ impl Sample {
         Ok(Self::new(mono, spec.sample_rate))
     }
 
+    pub fn data(&self) -> &[f32] {
+        &self.data
+    }
+
+    pub fn rate(&self) -> u32 {
+        self.rate
+    }
+
     pub fn duration(&self) -> Duration {
         Duration::from_secs_f64(self.data.len() as f64 / f64::from(self.rate))
     }
@@ -224,6 +232,27 @@ impl Mixer {
     fn sounding(&self) -> usize {
         self.voices.iter().flatten().filter(|(_, v)| v.fade.is_none()).count()
     }
+}
+
+/// Renders presses offline through the same mixer: `(start frame, sample, gain, rate)`, for
+/// tests and audition files. Volume is the knob level 0–1.
+pub fn render_offline(events: &[(usize, Arc<Sample>, f32, f32)], rate: u32, frames: usize, volume: f32) -> Vec<f32> {
+    let (mut producer, consumer) = rtrb::RingBuffer::new(events.len().max(1));
+    let shared = Arc::new(Shared::new());
+    shared.volume.store((volume * volume).to_bits(), Ordering::Relaxed);
+    let mut mixer = Mixer::new(consumer, shared, rate);
+    mixer.gain = volume * volume;
+    let mut out = vec![0.0; frames];
+    let mut next = 0;
+    for (start, block) in (0..frames).step_by(64).map(|s| (s, (s + 64).min(frames))) {
+        while next < events.len() && events[next].0 < block {
+            let (_, sample, gain, rate) = &events[next];
+            let _ = producer.push(Play { sample: sample.clone(), gain: *gain, rate: *rate, at: Instant::now() });
+            next += 1;
+        }
+        mixer.render(&mut out[start..block], 1, Instant::now(), Duration::ZERO);
+    }
+    out
 }
 
 /// Soft knee: unchanged below `LIMIT_KNEE`, then approaches full scale and never passes it.

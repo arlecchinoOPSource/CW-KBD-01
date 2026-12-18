@@ -30,6 +30,7 @@
   "bundle": {
     "active": true,
     "targets": ["app", "dmg", "nsis"],
+    "resources": ["sounds/*/cartridge.json", "sounds/*/*.wav", "sounds/*/LICENSES/*"],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

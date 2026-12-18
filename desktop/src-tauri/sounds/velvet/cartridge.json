@@ -1,0 +1,122 @@
+{
+  "format": 1,
+  "id": "velvet",
+  "name": "Velvet",
+  "slot": 3,
+  "gain_db": -3.3,
+  "jitter": {
+    "rate": 0.03,
+    "gain": 0.15
+  },
+  "groups": {
+    "key": {
+      "press": [
+        "key-01.wav",
+        "key-02.wav",
+        "key-03.wav",
+        "key-04.wav",
+        "key-05.wav",
+        "key-06.wav",
+        "key-07.wav",
+        "key-08.wav"
+      ]
+    },
+    "space": {
+      "press": [
+        "space.wav"
+      ]
+    },
+    "enter": {
+      "press": [
+        "enter.wav"
+      ]
+    },
+    "backspace": {
+      "press": [
+        "backspace.wav"
+      ]
+    }
+  },
+  "samples": {
+    "backspace.wav": {
+      "sha256": "0f72d902043a0970610a7ae909a2fe02e01e504b8e18ba2ff54c7c0d8fccd267",
+      "source": "https://opengameart.org/node/122745 (unicaegames, Keyboard Soundpack #1), keypress-030; via Terminal Journal keys/thock/backspace.wav",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "changes": "Velvet: 8 % slower, low-passed at 2.2 kHz (12 dB/oct), 1 ms fade-in, 12 ms fade-out, peak −6 dBFS, lead-in trimmed to 0.5 ms. Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "enter.wav": {
+      "sha256": "7a07f11406d7f3437d5cb23924473facf98068effc4b20b07e230e798edd4883",
+      "source": "https://opengameart.org/node/122745 (unicaegames, Keyboard Soundpack #1), keypress-006; via Terminal Journal keys/thock/enter.wav",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "changes": "Velvet: 8 % slower, low-passed at 2.2 kHz (12 dB/oct), 1 ms fade-in, 12 ms fade-out, peak −6 dBFS, lead-in trimmed to 0.5 ms. Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "key-01.wav": {
+      "sha256": "601c3320248a0df2268e47eb02989a25b9cfd8563f8649cbf2aabccbfbca8971",
+      "source": "https://opengameart.org/node/122745 (unicaegames, Keyboard Soundpack #1), keypress-001; via Terminal Journal keys/thock/key-01.wav",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "changes": "Velvet: 8 % slower, low-passed at 2.2 kHz (12 dB/oct), 1 ms fade-in, 12 ms fade-out, peak −6 dBFS, lead-in trimmed to 0.5 ms. Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "key-02.wav": {
+      "sha256": "10b75ecef379f45108657692971f0b879d4c92ea23a63fe1eb21069f95d2deaf",
+      "source": "https://opengameart.org/node/122745 (unicaegames, Keyboard Soundpack #1), keypress-004; via Terminal Journal keys/thock/key-02.wav",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "changes": "Velvet: 8 % slower, low-passed at 2.2 kHz (12 dB/oct), 1 ms fade-in, 12 ms fade-out, peak −6 dBFS, lead-in trimmed to 0.5 ms. Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "key-03.wav": {
+      "sha256": "65cc0d3b2534b9da5ad2786bd1c0102d93d2a9a354c62e6fb58b116294131adc",
+      "source": "https://opengameart.org/node/122745 (unicaegames, Keyboard Soundpack #1), keypress-013; via Terminal Journal keys/thock/key-03.wav",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "changes": "Velvet: 8 % slower, low-passed at 2.2 kHz (12 dB/oct), 1 ms fade-in, 12 ms fade-out, peak −6 dBFS, lead-in trimmed to 0.5 ms. Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "key-04.wav": {
+      "sha256": "6786900614ed0dfdeee1766290af241afd0c48f283df1f39ca26728bd6f3a6d3",
+      "source": "https://opengameart.org/node/122745 (unicaegames, Keyboard Soundpack #1), keypress-017; via Terminal Journal keys/thock/key-04.wav",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "changes": "Velvet: 8 % slower, low-passed at 2.2 kHz (12 dB/oct), 1 ms fade-in, 12 ms fade-out, peak −6 dBFS, lead-in trimmed to 0.5 ms. Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "key-05.wav": {
+      "sha256": "d5e2f902e4dafacb74abce94fca973c2d6768922740c784ad5351e08a6058e12",
+      "source": "https://opengameart.org/node/122745 (unicaegames, Keyboard Soundpack #1), keypress-019; via Terminal Journal keys/thock/key-05.wav",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "changes": "Velvet: 8 % slower, low-passed at 2.2 kHz (12 dB/oct), 1 ms fade-in, 12 ms fade-out, peak −6 dBFS, lead-in trimmed to 0.5 ms. Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "key-06.wav": {
+      "sha256": "cdc5179d626f0a6a849ec9abe23ae972b2248296ef645aec7cd9dd59f89a9f7a",
+      "source": "https://opengameart.org/node/122745 (unicaegames, Keyboard Soundpack #1), keypress-029; via Terminal Journal keys/thock/key-06.wav",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "changes": "Velvet: 8 % slower, low-passed at 2.2 kHz (12 dB/oct), 1 ms fade-in, 12 ms fade-out, peak −6 dBFS, lead-in trimmed to 0.5 ms. Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "key-07.wav": {
+      "sha256": "2619e28ef28fb971207be93cb58e66aa72e4a442a3d80725d22a8cd2b7b57a7d",
+      "source": "https://opengameart.org/node/122745 (unicaegames, Keyboard Soundpack #1), keypress-007; via Terminal Journal keys/thock/key-07.wav",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "changes": "Velvet: 8 % slower, low-passed at 2.2 kHz (12 dB/oct), 1 ms fade-in, 12 ms fade-out, peak −6 dBFS, lead-in trimmed to 0.5 ms. Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "key-08.wav": {
+      "sha256": "ad1faa5f084599a8b66304d331811575eed6c8e2c1331a827ca421b108142f32",
+      "source": "https://opengameart.org/node/122745 (unicaegames, Keyboard Soundpack #1), keypress-027; via Terminal Journal keys/thock/key-08.wav",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "changes": "Velvet: 8 % slower, low-passed at 2.2 kHz (12 dB/oct), 1 ms fade-in, 12 ms fade-out, peak −6 dBFS, lead-in trimmed to 0.5 ms. Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    },
+    "space.wav": {
+      "sha256": "b3f4581568732cfade2df2635ae288baf00a505705459566b4298bebc814060e",
+      "source": "https://opengameart.org/node/122745 (unicaegames, Keyboard Soundpack #1), keypress-012; via Terminal Journal keys/thock/space.wav",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "changes": "Velvet: 8 % slower, low-passed at 2.2 kHz (12 dB/oct), 1 ms fade-in, 12 ms fade-out, peak −6 dBFS, lead-in trimmed to 0.5 ms. Terminal Journal: trimmed to the keystroke, 12 ms fade-out, peak −6 dBFS, mono."
+    }
+  },
+  "notices": [
+    "LICENSES/unicaegames-keyboard-soundpack-readme.txt"
+  ]
+}
