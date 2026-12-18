@@ -303,7 +303,11 @@ impl Engine {
             info: Mutex::new(OutputInfo::default()),
             stop: AtomicBool::new(false),
         });
-        inner.open()?;
+        // No output device at launch (none plugged in, a headless machine) is not fatal: the app
+        // starts silent and the watcher below opens the output once a device appears.
+        if inner.open().is_err() {
+            inner.shared.lost.store(true, Ordering::Relaxed);
+        }
         // Reopens the output when its device disappears and no default replaces it.
         let watcher = Arc::downgrade(&inner);
         std::thread::Builder::new()
