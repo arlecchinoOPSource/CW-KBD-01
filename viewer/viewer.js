@@ -69,17 +69,25 @@ function panel(){
  buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',active==i);lock(b,!!task||!on)})
  keys.forEach(b=>{const n=b.dataset.hit;lock(b,!!task||!on&&n!='Power');if(n=='Power'||n=='Mute')b.setAttribute('aria-pressed',n=='Power'?on:mute)})
  if(volume){lock(volume,!!task||!on);volume.value=Math.round(vol);volume.setAttribute('aria-valuetext',Math.round(vol*100/16)+'%')}
- out.textContent=task=='demo'?'Motion demo':!on?'Standby':names[active]+'  /  '+(mute?'Muted':'Vol '+Math.round(vol*100/16)+'%')
+ out.textContent=task=='demo'?'Motion demo':!on?'Standby':names[active]+'  /  '+(!loaded(active)?'Empty':mute?'Muted':'Vol '+Math.round(vol*100/16)+'%')
  if(demo){demo.textContent=task=='demo'?'■  Stop demo':'▶  Play demo';demo.disabled=!!task&&task!='demo'}
 }
-function idle(){task=null;display(!on?'off':mute?'mute':'cart'+(active+1)+'0',on&&!mute);panel();draw(true)}
+// The app's audio follows this one state; the dock reads empty while a cartridge is out (cw.onState).
+const loaded=i=>!data.loaded||data.loaded.includes(i+1)
+const report=()=>data.onState?.({slot:task=='exchange'||!loaded(active)?null:active+1,power:on,mute,level:Math.round(vol)})
+function idle(){task=null;display(!on?'off':!loaded(active)?'empty':mute?'mute':'cart'+(active+1)+'0',on&&!mute&&loaded(active));panel();draw(true);report()}
 function reset(){++token;apply('Demo',101/60);slots=[0,1,-1];on=true;mute=false;vol=10;active=0;idle()}
+// finish() jumps a running animation to its end. Frames stop while the window is hidden, so a swap
+// interrupted by hiding would otherwise leave the dock empty, and the keyboard silent, until it shows again.
+let finish=null
 function run(type,dur,update,done=idle){
  if(task||!ctrl.enabled)return
  task=type;panel();let start=performance.now(),id=++token
- function frame(now){if(id!=token)return;let t=Math.min(dur,Math.max(0,(now-start)/1000));update(t);draw(true);if(t<dur)requestAnimationFrame(frame);else done()}
+ finish=()=>{if(id!=token)return;++token;finish=null;update(dur);draw(true);done()}
+ function frame(now){if(id!=token)return;let t=Math.min(dur,Math.max(0,(now-start)/1000));update(t);draw(true);if(t<dur)requestAnimationFrame(frame);else{finish=null;done()}}
  frame(start)
 }
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&task!='demo')finish?.()})
 if(demo)demo.onclick=()=>{if(task=='demo')return reset();reset();home()
  run('demo',15,t=>{apply('Demo',t);let f=Math.min(900,Math.floor(t*60)+1),tag=data.events.findLast(e=>e[0]<=f)[1];display(tag,f>=28&&f<864&&!['mute','empty','eject'].includes(tag))},()=>{on=false;idle()})}
 function toggle(){let up=!on;run('power',up?1.4:.16,t=>{apply(up?'On':'Off',t);display(up&&t>.15?(t>1?'wordmark':'boot'+Math.min(6,1+Math.floor((t-.15)*7))):'off',up&&t>.15)},()=>{on=up;idle()})}
@@ -97,6 +105,7 @@ function swap(i,trigger='Eject'){
   }
   if(f>=5)display(f<22?'eject':'empty',false)
  },()=>{slots[active]=side;slots[i]=0;active=i;mute=false;idle()})
+ if(task=='exchange')report()
 }
 function hit(n){
  if(task||!ctrl.enabled)return
@@ -105,7 +114,7 @@ function hit(n){
  if(names.includes(n))return swap(names.indexOf(n))
  if(['Previous','Next','Eject'].includes(n))return swap((active+(n=='Previous'?2:1))%3,n)
  if(n!='Preview'&&n!='Mute')return
- if(n=='Mute')mute=!mute
+ if(n=='Mute')mute=!mute;else data.onPreview?.()
  run('press',n=='Mute'?.29:.5,t=>{apply(n+' press',t);display(mute?'mute':'cart'+(active+1)+Math.floor(t*14)%4,!mute)})
 }
 buttons.forEach((b,i)=>b.onclick=()=>swap(i))
@@ -129,7 +138,7 @@ canvas.addEventListener('pointermove',e=>{
 function level(v){
  vol=Math.min(16,Math.max(0,v))
  get('Volume').rotation.y=T.MathUtils.degToRad(130*(1-vol/8))
- display('gain'+Math.round(vol),!mute);panel();draw(true)
+ display('gain'+Math.round(vol),!mute);panel();draw(true);report()
 }
 if(volume){volume.oninput=()=>{if(!task&&on)level(+volume.value)};volume.onchange=()=>{if(!task)idle()}}
 function release(e){
@@ -141,6 +150,6 @@ function release(e){
 canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release)
 if($('#home'))$('#home').onclick=home;for(let id of ['plus','minus'])if($('#'+id))$('#'+id).onclick=()=>{cam.zoom=T.MathUtils.clamp(cam.zoom*(id=='plus'?1.2:1/1.2),.6,3.8);cam.updateProjectionMatrix();draw()}
 ctrl.addEventListener('change',draw);new ResizeObserver(resize).observe(box);home();reset();$('#error').remove();mark('ready')
-window.player={hit,swap,reset,world,draw,stats:()=>({active,on,mute,vol,task,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,positions:carts.map(c=>c.position.toArray())})}
+window.player={hit,swap,reset,world,draw,finish:()=>finish?.(),stats:()=>({active,on,mute,vol,task,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,positions:carts.map(c=>c.position.toArray())})}
 }
 init().catch(e=>{document.querySelector('#error').textContent=e.message;console.error(e)})
