@@ -102,6 +102,21 @@ jobs:
           $now = Get-Content $prefs -Raw | ConvertFrom-Json
           if (($now | ConvertTo-Json -Compress) -ne ($saved | ConvertFrom-Json | ConvertTo-Json -Compress)) { throw "reinstall changed preferences: $($now | ConvertTo-Json -Compress)" }
           Write-Host "reinstall over the top: preferences kept"
+          # Upgrade (#18): a newer version installed over this one keeps preferences and its single uninstall entry.
+          npx tauri build --bundles nsis --config '{"version":"0.1.1"}' -- --locked
+          $setup = (Get-ChildItem src-tauri/target/release/bundle/nsis/*_0.1.1_*-setup.exe)[0].FullName
+          Install
+          $now = Get-Content $prefs -Raw | ConvertFrom-Json
+          if (($now | ConvertTo-Json -Compress) -ne ($saved | ConvertFrom-Json | ConvertTo-Json -Compress)) { throw "upgrade changed preferences: $($now | ConvertTo-Json -Compress)" }
+          $entries = @(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName -eq 'CW-KBD-01')
+          if ($entries.Count -ne 1 -or $entries[0].DisplayVersion -ne '0.1.1') { throw "uninstall entries after upgrade: $($entries | ForEach-Object DisplayVersion)" }
+          Run 10
+          Write-Host "upgrade 0.1.0 to 0.1.1: preferences kept, one uninstall entry (0.1.1), app starts"
+          # Recovery: a damaged program file is repaired by running the installer again.
+          Set-Content $exe 'damaged' -NoNewline
+          Install
+          Run 10
+          Write-Host "damaged program repaired by reinstall: app starts"
           Set-Content $prefs '{not json' -NoNewline
           Run 10
           Write-Host "corrupt preferences: app recovered and stayed up"
@@ -109,3 +124,30 @@ jobs:
           for ($i = 0; $i -lt 20 -and (Test-Path $exe); $i++) { Start-Sleep 1 }
           if (Test-Path $exe) { throw "uninstall left $exe" }
           Write-Host "uninstall: app removed; preferences folder kept: $(Test-Path $prefsDir)"
+      # Signing (#18): the release signs with Authenticode. Here a throwaway self-signed certificate, trusted on
+      # this runner only, proves that a signed installer verifies and that a changed byte or a checksum mismatch
+      # is caught.
+      - name: Signed installer verifies; tampered copy is rejected (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = (Get-ChildItem src-tauri/target/release/bundle/nsis/*_0.1.1_*-setup.exe)[0].FullName
+          $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=CW-KBD-01 CI test' -CertStoreLocation Cert:\CurrentUser\My
+          $root = New-Object System.Security.Cryptography.X509Certificates.X509Store 'Root', 'LocalMachine'
+          $root.Open('ReadWrite'); $root.Add($cert); $root.Close()
+          $signed = "$env:RUNNER_TEMP\signed-setup.exe"
+          Copy-Item $setup $signed
+          $s = Set-AuthenticodeSignature $signed -Certificate $cert -HashAlgorithm SHA256
+          if ($s.Status -ne 'Valid') { throw "signing failed: $($s.Status) $($s.StatusMessage)" }
+          $v = Get-AuthenticodeSignature $signed
+          if ($v.Status -ne 'Valid') { throw "signed installer does not verify: $($v.Status)" }
+          Write-Host "signed installer: $($v.Status)"
+          $sum = (Get-FileHash $signed -Algorithm SHA256).Hash
+          $bytes = [IO.File]::ReadAllBytes($signed); $bytes[4096] = $bytes[4096] -bxor 0xFF
+          $tampered = "$env:RUNNER_TEMP\tampered-setup.exe"; [IO.File]::WriteAllBytes($tampered, $bytes)
+          $t = Get-AuthenticodeSignature $tampered
+          if ($t.Status -ne 'HashMismatch') { throw "tampered installer was not rejected: $($t.Status)" }
+          if ((Get-FileHash $tampered -Algorithm SHA256).Hash -eq $sum) { throw 'checksum did not change' }
+          Write-Host "tampered installer: $($t.Status); checksum mismatch detected"
+          $root.Open('ReadWrite'); $root.Remove($cert); $root.Close()
