@@ -35,4 +35,13 @@ The `desktop` job runs the new step "Install, restart, reinstall and recover (Wi
 | Uninstall keeps preferences | The NSIS uninstaller leaves `%APPDATA%\com.candidwonder.cwkbd01` unless the user ticks "delete app data". This is expected behaviour, but it should be documented in #17. |
 | Launch at Login not toggled | It changes a system login item; it needs a manual check on both platforms. |
 
-No reproducible bug is open: the three found here are fixed in this PR series (permission refresh, grants lost on rebuild, no audio device at launch).
+## Bugs found and fixed
+
+| Bug | Found by | Fix |
+|---|---|---|
+| A grant made while the app was running needed a restart | macOS audit (#14) | Retry the event tap instead of the cached preflight |
+| Development builds lost the Input Monitoring grant on rebuild | macOS audit (#14) | Sign local builds by bundle identifier |
+| The app failed to start with no output device | Code review for the Windows job | Start silent; the watcher opens the device later |
+| **Restart could lose the saved mute and level** | Windows CI: after a restart, `prefs.json` read `mute: false, level: 10` instead of the saved `mute: true, level: 4` | Restore sends several state updates at once, and each `invoke` is a separate request, so they can arrive out of order. Updates are now numbered, and the app drops older ones (`late_state_updates_are_dropped`). |
+
+No reproducible bug is open.

@@ -15,10 +15,12 @@ type State = { slot: number | null; power: boolean; mute: boolean; level: number
 type Device = { state: State; loaded: number[]; input: string; played: number };
 
 const device = await invoke<Device>('device');
+// Numbered so the app can drop updates that arrive out of order (each invoke is its own request).
+let seq = 0;
 window.cw = {
   frame: 'device', modelUrl: model, atlasUrl: atlas, events: timeline.display, states: matrix.states,
   initial: device.state, loaded: device.loaded, input: device.input,
-  onState: (state) => void invoke('set_state', { state }),
+  onState: (state) => void invoke('set_state', { state, seq: ++seq }),
   onPreview: () => void invoke('preview'),
 };
 await import('../../viewer/viewer.js');

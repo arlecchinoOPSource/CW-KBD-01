@@ -47,6 +47,17 @@ struct Player {
     prefs: PathBuf,
     saved: State,
     dirty: bool,
+    /// Number of the last state update applied. Invokes can arrive out of order, so an older one is dropped.
+    seq: u64,
+}
+
+/// True if update `seq` is newer than `last`. 1 starts a new page, which restarts the count.
+fn newer(last: &mut u64, seq: u64) -> bool {
+    if seq != 1 && seq <= *last {
+        return false;
+    }
+    *last = seq;
+    true
 }
 
 /// Reads saved preferences. A missing, unreadable or invalid file gives the factory state.
@@ -120,8 +131,11 @@ fn device(player: tauri::State<Shared>) -> Device {
 }
 
 #[tauri::command]
-fn set_state(player: tauri::State<Shared>, state: State) {
-    lock(&player).apply(state);
+fn set_state(player: tauri::State<Shared>, state: State, seq: u64) {
+    let mut p = lock(&player);
+    if newer(&mut p.seq, seq) {
+        p.apply(state);
+    }
 }
 
 /// The Preview button: one key press on the seated cartridge.
@@ -237,7 +251,7 @@ pub fn run() {
             let seed = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(1, |d| d.as_nanos() as u64);
             let prefs = app.path().app_config_dir()?.join("prefs.json");
             let restored = load_prefs(&prefs);
-            let mut player = Player { engine: Engine::start()?, cartridges, state: restored, picker: Picker::new(seed), prefs, saved: restored, dirty: false };
+            let mut player = Player { engine: Engine::start()?, cartridges, state: restored, picker: Picker::new(seed), prefs, saved: restored, dirty: false, seq: 0 };
             player.apply(restored);
             let player: Shared = Arc::new(Mutex::new(player));
             app.manage(player.clone());
@@ -290,6 +304,15 @@ mod tests {
         std::fs::write(&path, r#"{"slot":null,"power":true,"mute":false,"level":5}"#).unwrap();
         assert_eq!(load_prefs(&path).slot, Some(1), "never restore an empty dock");
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn late_state_updates_are_dropped() {
+        let mut last = 0;
+        assert!(newer(&mut last, 1) && newer(&mut last, 2) && newer(&mut last, 4));
+        assert!(!newer(&mut last, 3), "arrived after 4");
+        assert!(!newer(&mut last, 4), "duplicate");
+        assert!(newer(&mut last, 1), "a reloaded page starts again at 1");
     }
 
     #[test]
