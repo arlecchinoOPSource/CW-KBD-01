@@ -27,3 +27,19 @@ Evidence, from the browser with a mocked app, then the real app (below):
 | Window hidden mid-swap (`finish()`) | Swap completes at once with `slot: 2`; the stale animation frame does not run the swap twice |
 
 `state_from_the_renderer_is_clamped` checks that a bad slot or level from the renderer cannot reach the engine.
+
+## 9.2 Display and lamp
+
+The display already had a screen for each state, which `idle()` picks:
+- `cartN0`: the seated cartridge;
+- `gainN`: while the dial turns;
+- `mute`;
+- `off`: standby;
+- `empty`: an empty dock.
+
+The lamp is lit only when the device is on, unmuted and has a cartridge. If macOS Input Monitoring is not allowed, the header reads "Allow Input Monitoring" until it is. The app sends an `input` event when the status changes.
+
+Playback activity drives the display:
+- **Throttled at the source.** A native thread checks every 100 ms whether anything played. If so, it sends one empty `activity` event. The renderer therefore gets at most 10 events a second and never a count, a key group or keystroke timing finer than 100 ms.
+- **The display steps** through the cartridge's three activity frames on each event, then settles 400 ms after the last. These are display-only frames, with no shadow pass.
+- **Skipped while hidden.** The feed sends nothing while the window is hidden or minimised. The viewer also ignores activity while the page is hidden, during an animation, when off, muted or empty, and under reduced motion.

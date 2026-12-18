@@ -69,12 +69,22 @@ function panel(){
  buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',active==i);lock(b,!!task||!on)})
  keys.forEach(b=>{const n=b.dataset.hit;lock(b,!!task||!on&&n!='Power');if(n=='Power'||n=='Mute')b.setAttribute('aria-pressed',n=='Power'?on:mute)})
  if(volume){lock(volume,!!task||!on);volume.value=Math.round(vol);volume.setAttribute('aria-valuetext',Math.round(vol*100/16)+'%')}
- out.textContent=task=='demo'?'Motion demo':!on?'Standby':names[active]+'  /  '+(!loaded(active)?'Empty':mute?'Muted':'Vol '+Math.round(vol*100/16)+'%')
+ out.textContent=task=='demo'?'Motion demo':!on?'Standby':data.input=='Denied'?'Allow Input Monitoring':names[active]+'  /  '+(!loaded(active)?'Empty':mute?'Muted':'Vol '+Math.round(vol*100/16)+'%')
  if(demo){demo.textContent=task=='demo'?'■  Stop demo':'▶  Play demo';demo.disabled=!!task&&task!='demo'}
 }
 // The app's audio follows this one state; the dock reads empty while a cartridge is out (cw.onState).
 const loaded=i=>!data.loaded||data.loaded.includes(i+1)
 const report=()=>data.onState?.({slot:task=='exchange'||!loaded(active)?null:active+1,power:on,mute,level:Math.round(vol)})
+// Playback activity (#10): the display steps through the cartridge's frames while sound plays, at
+// most 10 times a second (the app's feed rate), and settles 400 ms after the last one. Display
+// frames only: no shadow pass. Skipped while hidden, busy, off, muted, empty or reduced-motion.
+let beat=0,quiet=0
+const still=matchMedia('(prefers-reduced-motion: reduce)')
+function activity(){
+ if(document.hidden||task||!on||mute||!loaded(active)||still.matches)return
+ display('cart'+(active+1)+(1+beat++%3));draw()
+ clearTimeout(quiet);quiet=setTimeout(()=>{if(!task&&on&&!mute&&loaded(active)){display('cart'+(active+1)+'0');draw()}},400)
+}
 function idle(){task=null;display(!on?'off':!loaded(active)?'empty':mute?'mute':'cart'+(active+1)+'0',on&&!mute&&loaded(active));panel();draw(true);report()}
 function reset(){++token;apply('Demo',101/60);slots=[0,1,-1];on=true;mute=false;vol=10;active=0;idle()}
 // finish() jumps a running animation to its end. Frames stop while the window is hidden, so a swap
@@ -150,6 +160,6 @@ function release(e){
 canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release)
 if($('#home'))$('#home').onclick=home;for(let id of ['plus','minus'])if($('#'+id))$('#'+id).onclick=()=>{cam.zoom=T.MathUtils.clamp(cam.zoom*(id=='plus'?1.2:1/1.2),.6,3.8);cam.updateProjectionMatrix();draw()}
 ctrl.addEventListener('change',draw);new ResizeObserver(resize).observe(box);home();reset();$('#error').remove();mark('ready')
-window.player={hit,swap,reset,world,draw,finish:()=>finish?.(),stats:()=>({active,on,mute,vol,task,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,positions:carts.map(c=>c.position.toArray())})}
+window.player={hit,swap,reset,world,draw,activity,panel,finish:()=>finish?.(),stats:()=>({active,on,mute,vol,task,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,positions:carts.map(c=>c.position.toArray())})}
 }
 init().catch(e=>{document.querySelector('#error').textContent=e.message;console.error(e)})

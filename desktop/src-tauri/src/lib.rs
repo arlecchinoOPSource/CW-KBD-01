@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use serde::{Deserialize, Serialize};
-use tauri::Manager;
+use tauri::{Emitter, Manager};
 
 use audio::{Engine, Picker};
 use cartridge::{Cartridge, Edge, Group};
@@ -91,6 +91,30 @@ fn preview(player: tauri::State<Shared>) {
     lock(&player).sound(Group::Key, Edge::Press);
 }
 
+/// Display feed (#10). Every 100 ms: an empty `activity` event if anything played since the last
+/// tick, and `input` when the input status changes. Nothing is sent while the window is hidden or
+/// minimised. Activity carries no count, so the renderer learns only "typing", never keystrokes.
+fn feed(app: tauri::AppHandle, player: Shared) {
+    let (mut played, mut status) = (0, None);
+    loop {
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        let Some(window) = app.get_webview_window("main") else { continue };
+        if !window.is_visible().unwrap_or(false) || window.is_minimized().unwrap_or(true) {
+            continue;
+        }
+        let now = lock(&player).engine.played();
+        if now != played {
+            played = now;
+            let _ = window.emit("activity", ());
+        }
+        let s = input::status();
+        if status != Some(s) {
+            status = Some(s);
+            let _ = window.emit("input", format!("{s:?}"));
+        }
+    }
+}
+
 fn sounds_dir(app: &tauri::App) -> PathBuf {
     let bundled = app.path().resource_dir().map(|d| d.join("sounds")).unwrap_or_default();
     if bundled.is_dir() {
@@ -113,6 +137,8 @@ pub fn run() {
             player.apply(State::default());
             let player: Shared = Arc::new(Mutex::new(player));
             app.manage(player.clone());
+            let (handle, feed_player) = (app.handle().clone(), player.clone());
+            std::thread::Builder::new().name("cw-feed".into()).spawn(move || feed(handle, feed_player))?;
             input::start(move |group, edge| lock(&player).sound(group, edge));
             if input::status() != input::Status::Listening {
                 input::request_access();
