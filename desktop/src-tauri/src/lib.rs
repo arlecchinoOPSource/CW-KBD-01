@@ -155,6 +155,28 @@ fn feed(app: tauri::AppHandle, player: Shared) {
     }
 }
 
+/// Opt-in diagnostic (#14, #15): with `CW_DIAG` set, prints one JSON line a second to stdout with
+/// how many sounds played, the input status and press-to-output latency. Counts only: no key,
+/// group or timing of single events. Off unless the environment variable is set.
+fn diagnostics(player: Shared) {
+    let mut latencies = lock(&player).engine.record_latency(8192);
+    let (mut all, start) = (Vec::<f32>::new(), std::time::Instant::now());
+    loop {
+        std::thread::sleep(std::time::Duration::from_secs(1));
+        while let Ok(l) = latencies.pop() {
+            all.push(l.total().as_secs_f32() * 1000.0);
+        }
+        let mut sorted = all.clone();
+        sorted.sort_by(f32::total_cmp);
+        let at = |q: f32| sorted.get(((sorted.len() as f32 - 1.0) * q).round() as usize).copied().unwrap_or(0.0);
+        let p = lock(&player);
+        println!(
+            "{{\"t\":{},\"played\":{},\"input\":\"{:?}\",\"reroutes\":{},\"lat_n\":{},\"p50_ms\":{:.2},\"p99_ms\":{:.2},\"max_ms\":{:.2},\"over20\":{}}}",
+            start.elapsed().as_secs(), p.engine.played(), input::status(), p.engine.reroutes(), sorted.len(), at(0.5), at(0.99), at(1.0), sorted.iter().filter(|v| **v > 20.0).count()
+        );
+    }
+}
+
 fn show(app: &tauri::AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = (w.show(), w.unminimize(), w.set_focus());
@@ -221,6 +243,10 @@ pub fn run() {
             app.manage(player.clone());
             let (handle, feed_player) = (app.handle().clone(), player.clone());
             std::thread::Builder::new().name("cw-feed".into()).spawn(move || feed(handle, feed_player))?;
+            if std::env::var_os("CW_DIAG").is_some() {
+                let diag_player = player.clone();
+                std::thread::Builder::new().name("cw-diag".into()).spawn(move || diagnostics(diag_player))?;
+            }
             input::start(move |group, edge| lock(&player).sound(group, edge));
             if input::status() != input::Status::Listening {
                 input::request_access();

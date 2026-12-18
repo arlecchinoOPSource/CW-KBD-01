@@ -97,7 +97,6 @@ mod platform {
 
     #[link(name = "CoreGraphics", kind = "framework")]
     unsafe extern "C" {
-        fn CGPreflightListenEventAccess() -> bool;
         fn CGRequestListenEventAccess() -> bool;
         fn CGEventTapCreate(tap: u32, place: u32, options: u32, mask: u64, callback: TapCallback, info: Ref) -> Ref;
         fn CGEventTapEnable(tap: Ref, enable: bool);
@@ -164,7 +163,9 @@ mod platform {
 
     pub fn run() {
         loop {
-            if unsafe { CGPreflightListenEventAccess() } {
+            // Not CGPreflightListenEventAccess: it caches its first answer per process, so a grant
+            // made while the app runs would only count after a restart. Creating the tap asks afresh.
+            {
                 let mask = (1 << KEY_DOWN) | (1 << KEY_UP) | (1 << FLAGS_CHANGED);
                 let tap = unsafe { CGEventTapCreate(SESSION_TAP, HEAD_INSERT, LISTEN_ONLY, mask, callback, null_mut()) };
                 if !tap.is_null() {
