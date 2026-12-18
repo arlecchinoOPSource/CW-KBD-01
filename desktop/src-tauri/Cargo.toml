@@ -1,6 +1,6 @@
 [package]
 name = "cw-kbd-01"
-version = "0.1.0"
+version = "1.0.0"
 description = "CW-KBD-01 desktop keyboard sound player"
 authors = ["Arlecchino"]
 license = "MIT"

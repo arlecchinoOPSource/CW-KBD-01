@@ -80,8 +80,10 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          npx tauri build --bundles nsis -- --locked
-          $setup = (Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe)[0].FullName
+          # Synthetic previous version, followed by the real candidate.
+          npx tauri build --bundles nsis --config '{"version":"0.1.0"}' -- --locked
+          if ($LASTEXITCODE) { throw 'Baseline build failed' }
+          $setup = (Get-Item src-tauri/target/release/bundle/nsis/CW-KBD-01_0.1.0_x64-setup.exe).FullName
           $dir = "$env:LOCALAPPDATA\CW-KBD-01"
           $exe = "$dir\cw-kbd-01.exe"
           $prefsDir = "$env:APPDATA\com.candidwonder.cwkbd01"
@@ -103,15 +105,17 @@ jobs:
           if (($now | ConvertTo-Json -Compress) -ne ($saved | ConvertFrom-Json | ConvertTo-Json -Compress)) { throw "reinstall changed preferences: $($now | ConvertTo-Json -Compress)" }
           Write-Host "reinstall over the top: preferences kept"
           # Upgrade (#18): a newer version installed over this one keeps preferences and its single uninstall entry.
-          npx tauri build --bundles nsis --config '{"version":"0.1.1"}' -- --locked
-          $setup = (Get-ChildItem src-tauri/target/release/bundle/nsis/*_0.1.1_*-setup.exe)[0].FullName
+          $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          npx tauri build --bundles nsis -- --locked
+          if ($LASTEXITCODE) { throw 'Candidate build failed' }
+          $setup = (Get-Item "src-tauri/target/release/bundle/nsis/CW-KBD-01_${version}_x64-setup.exe").FullName
           Install
           $now = Get-Content $prefs -Raw | ConvertFrom-Json
           if (($now | ConvertTo-Json -Compress) -ne ($saved | ConvertFrom-Json | ConvertTo-Json -Compress)) { throw "upgrade changed preferences: $($now | ConvertTo-Json -Compress)" }
           $entries = @(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName -eq 'CW-KBD-01')
-          if ($entries.Count -ne 1 -or $entries[0].DisplayVersion -ne '0.1.1') { throw "uninstall entries after upgrade: $($entries | ForEach-Object DisplayVersion)" }
+          if ($entries.Count -ne 1 -or $entries[0].DisplayVersion -ne $version) { throw "uninstall entries after upgrade: $($entries | ForEach-Object DisplayVersion)" }
           Run 10
-          Write-Host "upgrade 0.1.0 to 0.1.1: preferences kept, one uninstall entry (0.1.1), app starts"
+          Write-Host "upgrade 0.1.0 to ${version}: preferences kept, one uninstall entry, app starts"
           # Recovery: a damaged program file is repaired by running the installer again.
           Set-Content $exe 'damaged' -NoNewline
           Install
@@ -132,7 +136,9 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $setup = (Get-ChildItem src-tauri/target/release/bundle/nsis/*_0.1.1_*-setup.exe)[0].FullName
+          $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $setup = (Get-Item "src-tauri/target/release/bundle/nsis/CW-KBD-01_${version}_x64-setup.exe").FullName
+          Write-Host "Candidate SHA256: $((Get-FileHash $setup -Algorithm SHA256).Hash)"
           $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=CW-KBD-01 CI test' -CertStoreLocation Cert:\CurrentUser\My
           $root = New-Object System.Security.Cryptography.X509Certificates.X509Store 'Root', 'LocalMachine'
           $root.Open('ReadWrite'); $root.Add($cert); $root.Close()
@@ -151,3 +157,20 @@ jobs:
           if ((Get-FileHash $tampered -Algorithm SHA256).Hash -eq $sum) { throw 'checksum did not change' }
           Write-Host "tampered installer: $($t.Status); checksum mismatch detected"
           $root.Open('ReadWrite'); $root.Remove($cert); $root.Close()
+      - name: Retain Windows candidate and checksum for review
+        if: runner.os == 'Windows' && github.event_name == 'pull_request'
+        shell: pwsh
+        run: |
+          $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $name = "CW-KBD-01_${version}_x64-setup.exe"
+          New-Item -Type Directory -Path candidate | Out-Null
+          Copy-Item "src-tauri/target/release/bundle/nsis/$name" candidate/
+          $hash = (Get-FileHash "candidate/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $name" | Set-Content candidate/SHA256SUMS-Windows.txt -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows' && github.event_name == 'pull_request'
+        with:
+          name: CW-KBD-01-Windows-review
+          path: desktop/candidate/*
+          retention-days: 7
+          if-no-files-found: error

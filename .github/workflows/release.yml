@@ -108,8 +108,16 @@ jobs:
       - name: Stage with checksums
         run: |
           mkdir -p staged
-          cp src-tauri/target/release/bundle/nsis/*-setup.exe src-tauri/target/release/bundle/dmg/*.dmg staged/ 2>/dev/null || true
-          cd staged && ls && sha256sum * > "SHA256SUMS-$RUNNER_OS.txt" && cat "SHA256SUMS-$RUNNER_OS.txt"
+          if [ "$RUNNER_OS" = Windows ]; then
+            cp src-tauri/target/release/bundle/nsis/*-setup.exe staged/
+          else
+            cp src-tauri/target/release/bundle/dmg/*.dmg staged/
+          fi
+          cd staged
+          hash=(sha256sum)
+          if [ "$RUNNER_OS" = macOS ]; then hash=(shasum -a 256); fi
+          "${hash[@]}" * > "SHA256SUMS-$RUNNER_OS.txt"
+          "${hash[@]}" -c "SHA256SUMS-$RUNNER_OS.txt"
       - uses: actions/upload-artifact@v4
         with:
           name: cw-kbd-01-${{ runner.os }}
@@ -124,7 +132,8 @@ jobs:
         run: |
           if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "CW-KBD-01 $TAG" \
-              --notes "Draft. Check the checksums, then publish by hand (docs/release/signing.md)."
+              --notes-file "../docs/release/$TAG.md"
           fi
+          test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
           # No --clobber: an asset that already exists is never replaced.
           gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" staged/*

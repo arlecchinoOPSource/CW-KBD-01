@@ -1,6 +1,12 @@
 // Run from repo root with sharp 0.35.4 available.
 const sharp=require('sharp'),fs=require('fs'),dir='desktop/src-tauri/icons/'
-const raster=(name,n)=>sharp('identity/'+name+'.svg').resize(n,n).ensureAlpha().png().toBuffer()
+const {execFileSync}=require('node:child_process')
+const inkscape=process.env.INKSCAPE || (process.platform==='darwin'?'/Applications/Inkscape.app/Contents/MacOS/inkscape':'inkscape')
+const cache=new Map()
+async function raster(name,n){
+  if(!cache.has(name))cache.set(name,execFileSync(inkscape,['identity/'+name+'.svg','--export-type=png','--export-filename=-','--export-width='+({device:1024,small:128,tray:36}[name])],{maxBuffer:4194304}))
+  return sharp(cache.get(name)).resize(n,n).ensureAlpha().png().toBuffer()
+}
 async function build(){
 const sizes=[16,20,24,32,40,48,64,128,256,512,1024],png={}
 for(const n of sizes)png[n]=await raster(n<=32?'small':'device',n)

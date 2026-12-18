@@ -1,5 +1,5 @@
 const sharp=require('sharp'),fs=require('fs')
-const device=fs.readFileSync('identity/device.svg','utf8').replace('width="1024" height="1024"','x="706" y="73" width="494" height="494"')
+const device='<image x="706" y="73" width="494" height="494" href="data:image/png;base64,'+fs.readFileSync('desktop/src-tauri/icons/icon.png').toString('base64')+'"/>'
 const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640">
 <rect width="1280" height="640" fill="#232629"/>
 <g transform="translate(107 117) skewX(-24)">${['#ed5441','#ed8134','#eeba43','#58ad7c','#478ed0','#a080d6'].map((c,i)=>'<rect x="'+i*16+'" width="16" height="25" fill="'+c+'"/>').join('')}</g>

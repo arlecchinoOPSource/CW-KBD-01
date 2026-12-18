@@ -6,7 +6,7 @@ Issue [#18](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/18).
 
 `.github/workflows/release.yml` follows the release pipeline of [Arlecchino's Terminal Journal](https://github.com/arlecchinoOPSource/Arlecchino-s-Terminal-Journal/blob/main/.github/workflows/release.yml), without its updater steps.
 
-- **Trigger.** Pushing a tag `vX.Y.Z` builds the Windows installer. The tag must match the app version.
+- **Trigger.** Pushing a tag `vX.Y.Z` builds the Windows installer. The tag must match the app version. Include release notes in docs/release/vX.Y.Z.md before tagging.
 - **macOS.** The macOS DMG is built only in a manual run with **macos** ticked, because of the AGENTS.md runner rule, or locally.
 - **Checksums.** Every build produces `SHA256SUMS-<OS>.txt` next to its installers.
 - **Draft release.** On a tag, the files are uploaded to a **draft** release. The owner checks the draft and publishes it by hand.
