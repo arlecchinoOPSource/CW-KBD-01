@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="1024" height="1024">
+<title>CW-KBD-01</title>
+<defs>
+<linearGradient id="case" x2=".25" y2="1"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#dacbb4"/></linearGradient>
+<linearGradient id="key" x2="0" y2="1"><stop stop-color="#fffdf4"/><stop offset="1" stop-color="#c9b89e"/></linearGradient>
+<linearGradient id="cart" x2=".3" y2="1"><stop stop-color="#ffbf46"/><stop offset=".6" stop-color="#ff8415"/><stop offset="1" stop-color="#bc4107"/></linearGradient>
+<linearGradient id="dial" x2=".4" y2="1"><stop stop-color="#55575d"/><stop offset="1" stop-color="#171b23"/></linearGradient>
+</defs>
+<rect x="44" y="52" width="424" height="426" rx="90" fill="#292e34"/>
+<rect x="44" y="36" width="424" height="424" rx="88" fill="#35566a" stroke="#212c36" stroke-width="6"/>
+<path d="M87 104v278" stroke="#7d9ca4" stroke-width="8" stroke-linecap="round"/>
+<rect x="99" y="36" width="369" height="424" rx="79" fill="url(#case)" stroke="#433d37" stroke-width="5"/>
+<rect x="108" y="44" width="351" height="405" rx="71" fill="none" stroke="#fff9e9" stroke-width="6"/>
+<g fill="#1e2229">
+<rect x="139" y="76" width="282" height="69" rx="21"/>
+<rect x="139" y="161" width="282" height="137" rx="23"/>
+<rect x="250" y="336" width="171" height="74" rx="17"/>
+</g>
+<g transform="translate(192 95) skewX(-20)">
+<path fill="#ff5046" d="M0 0h28v32H0z"/><path fill="#ff9036" d="M33 0h28v32H33z"/><path fill="#ffcf55" d="M66 0h28v32H66z"/><path fill="#55cd88" d="M99 0h28v32H99z"/><path fill="#549ff6" d="M132 0h28v32H132z"/><path fill="#b389ed" d="M165 0h28v32H165z"/>
+</g>
+<rect x="151" y="173" width="258" height="111" rx="14" fill="url(#cart)" stroke="#ffbc54" stroke-width="3"/>
+<rect x="173" y="193" width="214" height="49" rx="7" fill="#fff0ca"/>
+<path stroke="#623115" stroke-width="8" stroke-linecap="round" d="M195 217h64m22 0h34"/>
+<path fill="#533323" d="m353 198 5 14 14 5-14 5-5 15-5-15-15-5 15-5z"/>
+<path stroke="#5b301b" stroke-width="25" d="M192 273h176"/><path stroke="#ffcc62" stroke-width="23" stroke-dasharray="11 7" d="M196 274h170"/>
+<circle cx="186" cy="372" r="48" fill="url(#dial)" stroke="#15191d" stroke-width="7"/>
+<path stroke="#fff7df" stroke-width="10" stroke-linecap="round" d="m194 356 10-17"/>
+<rect x="259" y="345" width="41" height="53" rx="7" fill="url(#key)"/><rect x="308" y="345" width="40" height="53" rx="7" fill="#53545b"/>
+<rect x="356" y="345" width="56" height="53" rx="7" fill="#f4441e"/>
+<path fill="#fff4dd" d="M375 356v31l23-15z"/>
+<path d="M88 175c-45 3-45 90 0 93" stroke="#231f21" stroke-width="23" fill="none"/><path d="M88 175c-45 3-45 90 0 93" stroke="#ff7324" stroke-width="12" fill="none"/>
+</svg>
