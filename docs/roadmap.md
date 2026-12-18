@@ -21,5 +21,5 @@ Each issue includes acceptance checks and links to prerequisites. Work can overl
 | 11.2 | 0.9.0 | [#15 Profile memory, latency and endurance](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/15) · [performance](release/performance.md) |
 | 11.3 | 0.9.0 | [#16 Qualify the cross-platform release candidate](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/16) · [qualification](release/qualification.md) |
 | 12.1 | 1.0.0 | [#17 Prepare license, notices and user documentation](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/17) · [user guide](user-guide.md) |
-| 12.2 | 1.0.0 | [#18 Configure signed builds and evaluate Terminal updater reuse](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/18) |
+| 12.2 | 1.0.0 | [#18 Configure signed builds and evaluate Terminal updater reuse](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/18) · [signing](release/signing.md) |
 | 12.3 | 1.0.0 | [#19 Review and publish CW-KBD-01 v1.0.0](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/19) |

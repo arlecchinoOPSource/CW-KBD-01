@@ -1,0 +1,130 @@
+name: Release builds
+
+# Builds release installers with SHA-256 checksums (#18), modelled on Arlecchino's Terminal Journal.
+#  - Pushing a tag vX.Y.Z builds the Windows installer and stages it, with SHA256SUMS.txt, on a DRAFT release.
+#    Nothing is published: the owner reviews the draft and publishes it by hand.
+#  - Signing secrets live only in the release-signing environment, which the owner approves for each run.
+#    Pull requests never enter it. Without the secrets the build is unsigned (Windows) or ad-hoc signed (macOS).
+#  - GitHub-hosted macOS runners never start on their own (AGENTS.md): macOS builds only in a manual run with
+#    "macos" ticked, or locally (docs/release/signing.md).
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      macos:
+        description: Also build the macOS app on a GitHub-hosted macOS runner (owner approval for this run)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build (${{ matrix.os }})
+    environment: release-signing
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(inputs.macos && '["macos-latest","windows-latest"]' || '["windows-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: desktop
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+      - run: npm ci --no-audit --no-fund
+      - name: Tag matches the app version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "::error::tag $GITHUB_REF_NAME but app version $version"; exit 1; }
+      - name: Windows code signing, when configured
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          if (-not $env:WINDOWS_CERTIFICATE) { Write-Host "::notice::No Windows certificate: the installer is unsigned."; exit 0 }
+          $pfx = "$env:RUNNER_TEMP\cert.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+          $pass = ConvertTo-SecureString $env:WINDOWS_CERTIFICATE_PASSWORD -AsPlainText -Force
+          $cert = Import-PfxCertificate $pfx -CertStoreLocation Cert:\CurrentUser\My -Password $pass
+          Remove-Item $pfx
+          $config = @{ bundle = @{ windows = @{ certificateThumbprint = $cert.Thumbprint; digestAlgorithm = 'sha256'; timestampUrl = 'http://timestamp.digicert.com' } } } | ConvertTo-Json -Compress -Depth 4
+          "TAURI_SIGN_CONFIG=$config" >> $env:GITHUB_ENV
+      - name: Apple signing and notarization, when configured
+        if: runner.os == 'macOS'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -n "$APPLE_CERTIFICATE" ] && [ -n "$APPLE_SIGNING_IDENTITY" ]; then
+            for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+              printf '%s<<__EOF__\n%s\n__EOF__\n' "$name" "${!name}" >> "$GITHUB_ENV"
+            done
+            echo "Signing and notarizing with the configured Developer ID."
+          else
+            echo "::notice::No Apple signing secrets: the app is ad-hoc signed and not notarized."
+          fi
+      - name: Build
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            npx tauri build --bundles nsis ${TAURI_SIGN_CONFIG:+--config "$TAURI_SIGN_CONFIG"} -- --locked
+          else
+            npx tauri build --bundles dmg -- --locked
+          fi
+      - name: Verify signatures
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            pwsh -c '$s = Get-AuthenticodeSignature (Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe)[0]; Write-Host "Authenticode: $($s.Status)"; if ($env:TAURI_SIGN_CONFIG -and $s.Status -ne "Valid") { exit 1 }'
+          else
+            app=src-tauri/target/release/bundle/macos/CW-KBD-01.app
+            codesign --verify --deep --strict --verbose=2 "$app"
+            [ -z "$APPLE_SIGNING_IDENTITY" ] || spctl --assess --type execute --verbose "$app"
+          fi
+      - name: Stage with checksums
+        run: |
+          mkdir -p staged
+          cp src-tauri/target/release/bundle/nsis/*-setup.exe src-tauri/target/release/bundle/dmg/*.dmg staged/ 2>/dev/null || true
+          cd staged && ls && sha256sum * > "SHA256SUMS-$RUNNER_OS.txt" && cat "SHA256SUMS-$RUNNER_OS.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cw-kbd-01-${{ runner.os }}
+          path: desktop/staged/*
+          if-no-files-found: error
+          retention-days: 30
+      - name: Attach to the draft release for the tag
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "CW-KBD-01 $TAG" \
+              --notes "Draft. Check the checksums, then publish by hand (docs/release/signing.md)."
+          fi
+          # No --clobber: an asset that already exists is never replaced.
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" staged/*

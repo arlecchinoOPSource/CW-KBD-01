@@ -27,7 +27,7 @@ The `desktop` job runs the new step "Install, restart, reinstall and recover (Wi
 
 | Risk | Notes |
 |---|---|
-| Builds are not signed | macOS builds are ad-hoc signed; Windows builds are unsigned (SmartScreen warns). Covered by #18. |
+| Builds are not signed | The pipeline is ready (#18, [signing](signing.md)), but it needs the owner's Apple and Windows certificates. Until then, macOS builds are ad-hoc signed and Windows builds are unsigned. |
 | Grant-while-running path not re-tested | The fix is in [privacy](privacy.md). Needs a revoke and re-grant by the owner. |
 | No live typing on Windows | CI cannot type. The hook, mapping and installer are checked, but sound on key press is not. |
 | No sleep/wake run | See [performance](performance.md), deviation 2 |
