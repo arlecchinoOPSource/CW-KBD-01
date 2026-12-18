@@ -14,7 +14,7 @@ Each issue includes acceptance checks and links to prerequisites. Work can overl
 | 8.4 | 0.3.0 | [#8 Prepare Terminal, Mint and Velvet sound banks](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/8) · [banks](audio/banks.md) |
 | 9.1 | 0.5.0 | [#9 Connect controls, swaps and audio state](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/9) · [device](device.md#91-controls-and-audio-state) |
 | 9.2 | 0.5.0 | [#10 Drive display and lamp from playback activity](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/10) · [device](device.md#92-display-and-lamp) |
-| 9.3 | 0.5.0 | [#11 Persist preferences and support tray operation](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/11) |
+| 9.3 | 0.5.0 | [#11 Persist preferences and support tray operation](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/11) · [device](device.md#93-preferences-and-tray) |
 | 10.1 | 0.7.0 | [#12 Design the CW-KBD-01 device icon](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/12) |
 | 10.2 | 0.7.0 | [#13 Apply identity and prepare release imagery](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/13) |
 | 11.1 | 0.9.0 | [#14 Audit offline operation and keyboard privacy](https://github.com/arlecchinoOPSource/CW-KBD-01/issues/14) |

@@ -87,6 +87,11 @@ function activity(){
 }
 function idle(){task=null;display(!on?'off':!loaded(active)?'empty':mute?'mute':'cart'+(active+1)+'0',on&&!mute&&loaded(active));panel();draw(true);report()}
 function reset(){++token;apply('Demo',101/60);slots=[0,1,-1];on=true;mute=false;vol=10;active=0;idle()}
+// Restores saved preferences (cw.initial, #11): seats the saved cartridge without animating, then sets power, mute and dial.
+function restore(s){
+ if(s.slot>1){swap(s.slot-1);finish?.()}
+ on=s.power;mute=s.mute;level(s.level);idle()
+}
 // finish() jumps a running animation to its end. Frames stop while the window is hidden, so a swap
 // interrupted by hiding would otherwise leave the dock empty, and the keyboard silent, until it shows again.
 let finish=null
@@ -159,7 +164,7 @@ function release(e){
 }
 canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release)
 if($('#home'))$('#home').onclick=home;for(let id of ['plus','minus'])if($('#'+id))$('#'+id).onclick=()=>{cam.zoom=T.MathUtils.clamp(cam.zoom*(id=='plus'?1.2:1/1.2),.6,3.8);cam.updateProjectionMatrix();draw()}
-ctrl.addEventListener('change',draw);new ResizeObserver(resize).observe(box);home();reset();$('#error').remove();mark('ready')
+ctrl.addEventListener('change',draw);new ResizeObserver(resize).observe(box);home();reset();if(data.initial)restore(data.initial);$('#error').remove();mark('ready')
 window.player={hit,swap,reset,world,draw,activity,panel,finish:()=>finish?.(),stats:()=>({active,on,mute,vol,task,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,positions:carts.map(c=>c.position.toArray())})}
 }
 init().catch(e=>{document.querySelector('#error').textContent=e.message;console.error(e)})

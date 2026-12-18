@@ -8,7 +8,7 @@ import timeline from '../../motion/timeline.json';
 import matrix from '../../motion/matrix.json';
 
 declare global {
-  interface Window { cw: { frame: 'device'; modelUrl: string; atlasUrl: string; events: unknown; states: string[]; loaded: number[]; input: string; onState(s: State): void; onPreview(): void } }
+  interface Window { cw: { frame: 'device'; modelUrl: string; atlasUrl: string; events: unknown; states: string[]; initial: State; loaded: number[]; input: string; onState(s: State): void; onPreview(): void } }
 }
 // Mirrors State in src-tauri/src/lib.rs.
 type State = { slot: number | null; power: boolean; mute: boolean; level: number };
@@ -17,7 +17,7 @@ type Device = { state: State; loaded: number[]; input: string; played: number };
 const device = await invoke<Device>('device');
 window.cw = {
   frame: 'device', modelUrl: model, atlasUrl: atlas, events: timeline.display, states: matrix.states,
-  loaded: device.loaded, input: device.input,
+  initial: device.state, loaded: device.loaded, input: device.input,
   onState: (state) => void invoke('set_state', { state }),
   onPreview: () => void invoke('preview'),
 };

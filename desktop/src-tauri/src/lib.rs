@@ -2,11 +2,14 @@ pub mod audio;
 pub mod cartridge;
 pub mod input;
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use serde::{Deserialize, Serialize};
-use tauri::{Emitter, Manager};
+use tauri::menu::{CheckMenuItem, Menu, MenuItem};
+use tauri::tray::TrayIconBuilder;
+use tauri::{Emitter, Manager, RunEvent, WindowEvent};
+use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
 
 use audio::{Engine, Picker};
 use cartridge::{Cartridge, Edge, Group};
@@ -40,6 +43,29 @@ struct Player {
     cartridges: Vec<Cartridge>,
     state: State,
     picker: Picker,
+    /// Preferences (#11): where they live, what was last saved, and whether that is stale.
+    prefs: PathBuf,
+    saved: State,
+    dirty: bool,
+}
+
+/// Reads saved preferences. A missing, unreadable or invalid file gives the factory state.
+fn load_prefs(path: &Path) -> State {
+    let saved = std::fs::read_to_string(path).ok().and_then(|t| serde_json::from_str::<State>(&t).ok());
+    saved.map_or_else(State::default, |s| {
+        let s = s.valid();
+        State { slot: s.slot.or(Some(1)), ..s }
+    })
+}
+
+/// Writes to a temporary file and renames it over the old one, so a crash mid-write keeps the old file.
+fn save_prefs(path: &Path, state: State) -> std::io::Result<()> {
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    let tmp = path.with_extension("json.tmp");
+    std::fs::write(&tmp, serde_json::to_vec_pretty(&state)?)?;
+    std::fs::rename(tmp, path)
 }
 
 impl Player {
@@ -47,6 +73,19 @@ impl Player {
         self.state = state.valid();
         self.engine.set_volume(f32::from(self.state.level) / 16.0);
         self.engine.set_muted(self.state.mute || !self.state.power);
+        // An empty dock is a moment mid-swap, not a preference: keep the last seated slot.
+        let keep = State { slot: self.state.slot.or(self.saved.slot), ..self.state };
+        if keep != self.saved {
+            self.saved = keep;
+            self.dirty = true;
+        }
+    }
+
+    /// Saves preferences if they changed. Called every 100 ms by the feed, and on quit.
+    fn flush(&mut self) {
+        if self.dirty && save_prefs(&self.prefs, self.saved).is_ok() {
+            self.dirty = false;
+        }
     }
 
     /// Plays one key event on the seated cartridge. Standby and an empty dock are silent.
@@ -98,6 +137,7 @@ fn feed(app: tauri::AppHandle, player: Shared) {
     let (mut played, mut status) = (0, None);
     loop {
         std::thread::sleep(std::time::Duration::from_millis(100));
+        lock(&player).flush();
         let Some(window) = app.get_webview_window("main") else { continue };
         if !window.is_visible().unwrap_or(false) || window.is_minimized().unwrap_or(true) {
             continue;
@@ -115,6 +155,36 @@ fn feed(app: tauri::AppHandle, player: Shared) {
     }
 }
 
+fn show(app: &tauri::AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = (w.show(), w.unminimize(), w.set_focus());
+    }
+}
+
+/// Tray (#11): the app keeps playing with its window closed, and quits from here.
+fn tray(app: &tauri::App) -> tauri::Result<()> {
+    let open = MenuItem::with_id(app, "show", "Show CW-KBD-01", true, None::<&str>)?;
+    let login = CheckMenuItem::with_id(app, "login", "Launch at Login", true, app.autolaunch().is_enabled().unwrap_or(false), None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "Quit CW-KBD-01", true, None::<&str>)?;
+    let menu = Menu::with_items(app, &[&open, &login, &quit])?;
+    let mut tray = TrayIconBuilder::with_id("main").tooltip("CW-KBD-01").menu(&menu).show_menu_on_left_click(true);
+    if let Some(icon) = app.default_window_icon() {
+        tray = tray.icon(icon.clone());
+    }
+    tray.on_menu_event(move |app, event| match event.id.as_ref() {
+        "show" => show(app),
+        "login" => {
+            let auto = app.autolaunch();
+            let _ = if auto.is_enabled().unwrap_or(false) { auto.disable() } else { auto.enable() };
+            let _ = login.set_checked(auto.is_enabled().unwrap_or(false));
+        }
+        "quit" => app.exit(0),
+        _ => {}
+    })
+    .build(app)?;
+    Ok(())
+}
+
 fn sounds_dir(app: &tauri::App) -> PathBuf {
     let bundled = app.path().resource_dir().map(|d| d.join("sounds")).unwrap_or_default();
     if bundled.is_dir() {
@@ -126,6 +196,15 @@ fn sounds_dir(app: &tauri::App) -> PathBuf {
 /// Opens the device window and starts playback from key input. Preferences arrive in #11.
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_window_state::Builder::default().build())
+        .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec!["--hidden"])))
+        // Closing the window hides it: typing keeps sounding until Quit.
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                api.prevent_close();
+                let _ = window.hide();
+            }
+        })
         .invoke_handler(tauri::generate_handler![device, set_state, preview])
         .setup(|app| {
             let (cartridges, failed) = Cartridge::load_all(&sounds_dir(app));
@@ -133,8 +212,10 @@ pub fn run() {
                 eprintln!("cartridge {id} refused: {rule}");
             }
             let seed = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(1, |d| d.as_nanos() as u64);
-            let mut player = Player { engine: Engine::start()?, cartridges, state: State::default(), picker: Picker::new(seed) };
-            player.apply(State::default());
+            let prefs = app.path().app_config_dir()?.join("prefs.json");
+            let restored = load_prefs(&prefs);
+            let mut player = Player { engine: Engine::start()?, cartridges, state: restored, picker: Picker::new(seed), prefs, saved: restored, dirty: false };
+            player.apply(restored);
             let player: Shared = Arc::new(Mutex::new(player));
             app.manage(player.clone());
             let (handle, feed_player) = (app.handle().clone(), player.clone());
@@ -143,15 +224,46 @@ pub fn run() {
             if input::status() != input::Status::Listening {
                 input::request_access();
             }
+            tray(app)?;
+            // Started at login: stay in the tray.
+            if std::env::args().any(|a| a == "--hidden")
+                && let Some(w) = app.get_webview_window("main")
+            {
+                w.hide()?;
+            }
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("error while running CW-KBD-01");
+        .build(tauri::generate_context!())
+        .expect("error while building CW-KBD-01")
+        .run(|app, event| match event {
+            RunEvent::Exit => lock(&app.state::<Shared>()).flush(),
+            #[cfg(target_os = "macos")]
+            RunEvent::Reopen { .. } => show(app),
+            _ => {}
+        });
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn preferences_round_trip_and_survive_bad_files() {
+        let dir = std::env::temp_dir().join(format!("cw-prefs-{}", std::process::id()));
+        let path = dir.join("nested").join("prefs.json");
+        assert_eq!(load_prefs(&path), State::default(), "no file yet");
+        let s = State { slot: Some(3), power: false, mute: true, level: 4 };
+        save_prefs(&path, s).unwrap();
+        assert_eq!(load_prefs(&path), s);
+        assert!(!path.with_extension("json.tmp").exists(), "temporary file renamed away");
+        std::fs::write(&path, "{not json").unwrap();
+        assert_eq!(load_prefs(&path), State::default(), "corrupt file");
+        std::fs::write(&path, r#"{"slot":9,"power":true,"mute":false,"level":99}"#).unwrap();
+        assert_eq!(load_prefs(&path), State { slot: Some(1), power: true, mute: false, level: 16 }, "out of range");
+        std::fs::write(&path, r#"{"slot":null,"power":true,"mute":false,"level":5}"#).unwrap();
+        assert_eq!(load_prefs(&path).slot, Some(1), "never restore an empty dock");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 
     #[test]
     fn state_from_the_renderer_is_clamped() {
